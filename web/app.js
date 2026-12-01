@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "8.2";
+  var APP_VERSION = "8.3";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -2920,6 +2920,26 @@
         return [m + 2 * sd, m, m - 2 * sd];
       });
     }
+    // Candle patterns from the user's course (pin bar, engulfing, doji, three soldiers / crows) on bar i, closed bars only.
+    // A reading aid: research/pa/priceaction.js found no edge for them alone in crypto (2024-2026).
+    function atrLast(k) { var n = bars.length, s = 0, c = 0; for (var i = Math.max(1, n - 1 - k); i < n - 1; i++) { s += Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - bars[i - 1].close), Math.abs(bars[i].low - bars[i - 1].close)); c++; } return c ? s / c : NaN; }
+    function candlePattern(i) {
+      var x = bars[i], p = bars[i - 1], body = Math.abs(x.close - x.open), range = x.high - x.low, top = Math.max(x.open, x.close), bot = Math.min(x.open, x.close);
+      if (!(range > 0) || !p) return null;
+      var low = bot - x.low, high = x.high - top;
+      if (low >= 2 * body && low >= 0.6 * range && (x.close - x.low) / range >= 2 / 3) return { dir: 1, name: "Pin bar", short: "Pin" };
+      if (high >= 2 * body && high >= 0.6 * range && (x.high - x.close) / range >= 2 / 3) return { dir: -1, name: "Pin bar", short: "Pin" };
+      var pTop = Math.max(p.open, p.close), pBot = Math.min(p.open, p.close);
+      if (p.close < p.open && x.close > x.open && top >= pTop && bot <= pBot) return { dir: 1, name: "Engulfing", short: "Engulf" };
+      if (p.close > p.open && x.close < x.open && top >= pTop && bot <= pBot) return { dir: -1, name: "Engulfing", short: "Engulf" };
+      if (i >= 2) {
+        var three = function (d) { for (var k = i - 2; k <= i; k++) { var b = bars[k], r = b.high - b.low; if (!(r > 0) || d * (b.close - b.open) <= 0 || Math.abs(b.close - b.open) < 0.5 * r) return false; if (k > i - 2 && d * (b.close - bars[k - 1].close) <= 0) return false; } return true; };
+        if (three(1)) return { dir: 1, name: "3 Soldiers", short: "3S" };
+        if (three(-1)) return { dir: -1, name: "3 Crows", short: "3C" };
+      }
+      if (body <= 0.1 * range) return { dir: 0, name: "Doji", short: "Doji" };
+      return null;
+    }
     function pivots(k) {
       var highs = [], lows = [];
       for (var i = k; i < bars.length - k; i++) {
@@ -3056,9 +3076,32 @@
       };
       series.sup.setData(lineData(sup)); series.res.setData(lineData(res));
       var lineAt = function (tl) { if (!tl) return null; var a = tl[0], b = tl[1], va = bars[a][tl[2]]; return va + (bars[b][tl[2]] - va) / (b - a) * (n - 1 - a); };
+      // Course patterns on the closed bars (the last bar is still forming), newest last.
+      // Only where the course uses them: a bullish pattern at the low of the last 10 bars (support), a bearish one at the high.
+      var pats = [], atr0 = atrLast(14);
+      for (var q = Math.max(11, n - 61); q < n - 1; q++) {
+        var cp = candlePattern(q); if (!cp) continue;
+        var lo10 = Math.min.apply(null, bars.slice(q - 10, q).map(function (b) { return b.low; })), hi10 = Math.max.apply(null, bars.slice(q - 10, q).map(function (b) { return b.high; }));
+        var atLow = bars[q].low <= lo10 + 0.5 * atr0, atHigh = bars[q].high >= hi10 - 0.5 * atr0;
+        if (cp.dir > 0 ? atLow : cp.dir < 0 ? atHigh : atLow || atHigh) pats.push(Object.assign({ i: q }, cp));
+      }
+      series.candle.setMarkers($("cvPa").checked ? pats.map(function (m) {
+        return { time: t(bars[m.i].time), position: m.dir > 0 ? "belowBar" : "aboveBar", color: m.dir > 0 ? "#0ecb81" : m.dir < 0 ? "#f6465d" : "#f0b90b",
+          shape: m.dir > 0 ? "arrowUp" : m.dir < 0 ? "arrowDown" : "circle", text: m.short };
+      }) : []);
+      // Double top / bottom: the last two confirmed swing highs (lows) within 0.5% of each other; neckline = the low (high) between.
+      var dbl = null, hp = H.slice(-2), lp = L.slice(-2);
+      if (hp.length === 2 && Math.abs(bars[hp[0]].high / bars[hp[1]].high - 1) <= 0.005) {
+        var neck = Math.min.apply(null, bars.slice(hp[0], hp[1] + 1).map(function (b) { return b.low; }));
+        dbl = { kind: "Double top", dir: -1, level: Math.max(bars[hp[0]].high, bars[hp[1]].high), neck: neck, done: bars[n - 2].close < neck };
+      } else if (lp.length === 2 && Math.abs(bars[lp[0]].low / bars[lp[1]].low - 1) <= 0.005) {
+        var neckU = Math.max.apply(null, bars.slice(lp[0], lp[1] + 1).map(function (b) { return b.high; }));
+        dbl = { kind: "Double bottom", dir: 1, level: Math.min(bars[lp[0]].low, bars[lp[1]].low), neck: neckU, done: bars[n - 2].close > neckU };
+      }
+      if (dbl && $("cvPa").checked) pl(dbl.neck, "#b98cff", (dbl.dir < 0 ? "Neckline M" : "Neckline W"), 2);
 
       analyse({ price: bars[n - 1].close, e20: e20[n - 1], e50: e50[n - 1], e200: e200[n - 1], rsi: rsi[n - 1], upSwing: upSwing,
-        hi: hi, lo: lo, fib: fib, ext: ext, sup: lineAt(sup), res: lineAt(res), bb: bb[n - 1] });
+        hi: hi, lo: lo, fib: fib, ext: ext, sup: lineAt(sup), res: lineAt(res), bb: bb[n - 1], pats: pats, dbl: dbl, atr: atrLast(14), n: n });
       if (fit) chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 120), to: n + 3 });
     }
 
@@ -3086,10 +3129,32 @@
       if (a.sup !== null) tl.push("แนวรับเทรนด์ไลน์ ≈ " + price(a.sup) + (a.price < a.sup ? ' <span class="down">(หลุดแล้ว)</span>' : ""));
       if (a.res !== null) tl.push("แนวต้านเทรนด์ไลน์ ≈ " + price(a.res) + (a.price > a.res ? ' <span class="up">(ทะลุแล้ว)</span>' : ""));
       $("cvAnalysis").innerHTML = plan + '<div class="sm-sec">ข้อมูลประกอบ (ไม่ใช่สูตรที่ทดสอบ)</div><ul style="margin:0;padding-left:18px;font-size:14px"><li>แนวโน้ม: ' + trend +
-        "</li><li>RSI: " + rsiText + "</li><li>" + pos + "</li>" + (tl.length ? "<li>" + tl.join("<br>") + "</li>" : "") + "</ul>";
+        "</li><li>RSI: " + rsiText + "</li><li>" + pos + "</li>" + (tl.length ? "<li>" + tl.join("<br>") + "</li>" : "") + "</ul>" + courseHtml(a, trendUp, trendDown);
       $("cvTime").textContent = "อัปเดต " + thai(Date.now()).slice(9) + " น.";
     }
 
+    // The chart read the way the course teaches: the latest candle pattern and where it formed (with the trend, at a
+    // trendline or Fib 0.5-0.618 zone), a double top / bottom and its neckline, breakout + pullback, Fib 161.8 as the
+    // target zone. Each line says what testing found, so a pattern is never mistaken for a tested entry.
+    var PA_TEST = { "Pin bar": "Pin bar 4 ชม. ทดสอบ 2024–26: 812 ไม้ ชนะ 34% เฉลี่ย −0.13R", "Engulfing": "Engulfing 4 ชม. ทดสอบ 2024–26: 1,323 ไม้ ชนะ 38% เฉลี่ย −0.04R",
+      "3 Soldiers": "3 Soldiers: ไม้ทดสอบน้อยเกินสรุป (62 ไม้ 2024–26)", "3 Crows": "3 Crows: ไม้ทดสอบน้อยเกินสรุป", "Doji": "Doji: บอกว่าตลาดลังเล ไม่ได้บอกทิศ" };
+    function courseHtml(a, up, down) {
+      var items = [], last = a.pats.filter(function (m) { return m.i >= a.n - 4; }).pop();
+      if (last) {
+        var withTrend = last.dir > 0 ? up : last.dir < 0 ? down : false, z1 = Math.min(a.fib[0.5], a.fib[0.618]), z2 = Math.max(a.fib[0.5], a.fib[0.618]), px = bars[last.i].close;
+        var atLine = (last.dir > 0 && a.sup !== null && Math.abs(bars[last.i].low - a.sup) <= a.atr) || (last.dir < 0 && a.res !== null && Math.abs(bars[last.i].high - a.res) <= a.atr);
+        var inZone = px >= z1 - a.atr && px <= z2 + a.atr;
+        items.push("<b>" + last.name + (last.dir > 0 ? ' <span class="up">ขาขึ้น</span>' : last.dir < 0 ? ' <span class="down">ขาลง</span>' : "") + "</b> เมื่อ " + (a.n - 1 - last.i) + " แท่งก่อน · " +
+          (last.dir === 0 ? "รอแท่งถัดไปยืนยันทิศ" : (withTrend ? "ไปทางเดียวกับเทรนด์" : '<span class="yel">สวนเทรนด์</span>') + (atLine ? " · ที่เทรนด์ไลน์" : "") + (inZone ? " · ในโซน Fib 0.5–0.618" : "") +
+            (withTrend && (atLine || inZone) ? " → ครบแบบในคอร์ส" : " → ยังไม่ครบแบบในคอร์ส")) + '<br><small class="muted">' + PA_TEST[last.name] + "</small>");
+      } else items.push("ยังไม่มี Pin bar / Engulfing / 3 Soldiers / Doji ที่แนวรับ-แนวต้าน ใน 3 แท่งล่าสุดที่ปิด");
+      if (a.dbl) items.push("<b>" + a.dbl.kind + "</b> ที่ ≈ " + price(a.dbl.level) + " · Neckline " + price(a.dbl.neck) + " · " + (a.dbl.done ? "ปิดเลย Neckline แล้ว (ยืนยันตามคอร์ส)" : "ยังไม่ยืนยัน รอปิดเลย Neckline"));
+      if (a.res !== null && a.price > a.res && a.price - a.res <= a.atr) items.push("<b>Break out + Pull back</b>: ทะลุเทรนด์ไลน์ขาลงแล้วย่อกลับมาใกล้เส้น ≈ " + price(a.res));
+      if (a.sup !== null && a.price < a.sup && a.sup - a.price <= a.atr) items.push("<b>Break down + Pull back</b>: หลุดเทรนด์ไลน์ขาขึ้นแล้วเด้งกลับมาใกล้เส้น ≈ " + price(a.sup));
+      items.push("เป้าตามคอร์ส: Fib 161.8 ≈ " + price(a.ext[1.618]) + " (โซนที่ราคามักเจอแรงขาย/ซื้อ ใช้เป็นจุด TP)");
+      return '<div class="sm-sec">อ่านกราฟตามคอร์ส (ช่วยดู ไม่ใช่สัญญาณเข้า)</div><ul style="margin:0;padding-left:18px;font-size:14px">' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") +
+        '</ul><p class="fine">Pattern ล้วนๆ ทดสอบแล้วไม่ได้เปรียบในคริปโต (research/pa) · ใช้ประกอบการตัดสินใจกับสัญญาณ Trend 4H ของระบบ</p>';
+    }
     function open(sym) {
       if (sym) { symbol = sym; $("cvSymbol").value = sym; }
       if (!chart) build();
@@ -3115,7 +3180,7 @@
       $("cvPrice").className = cls;
       $("cvChg").innerHTML = '24h <span class="' + cls + '">' + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%</span>";
     }, 1000);
-    ["cvEma", "cvFib", "cvTrend", "cvBb"].forEach(function (id) { $(id).onchange = function () { if (bars.length) draw(false); }; });
+    ["cvEma", "cvFib", "cvTrend", "cvBb", "cvPa"].forEach(function (id) { $(id).onchange = function () { if (bars.length) draw(false); }; });
     window.addEventListener("resize", function () {
       if (chart) { chart.applyOptions({ width: $("cvChart").clientWidth }); rsiChart.applyOptions({ width: $("cvRsi").clientWidth }); }
     });
