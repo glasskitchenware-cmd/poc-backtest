@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "8.3";
+  var APP_VERSION = "8.4";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1854,6 +1854,7 @@
           : '<div class="sm-bt" style="font-size:13px"><b>สัญญาณเข้าใหม่: ไม่มี</b> (แท่ง ' + TF[tf].name + " ที่ปิดล่าสุด)</div>") + newsBox() + "</div>";
       }
       $("smMain").innerHTML = head;
+      if (mmRefresh) mmRefresh();
       if (rtOpen && $("smRoutine")) $("smRoutine").open = true;
       if (moreOpen && $("smMore")) $("smMore").open = true;
       Routine.bind(draw);
@@ -2233,6 +2234,7 @@
       timer = setTimeout(function () { if (!document.hidden) scan(); schedule(); }, wait);
     }
     // The bottom bar of the simple view: five panes; the chart pane borrows the full view's chart.
+    var mmRefresh = null;   // the money plan repaints with every draw (the capital may have changed)
     function setPane(name, scrollId) {
       var sv = $("simpleView"), prev = sv.getAttribute("data-on");
       sv.setAttribute("data-on", name);
@@ -2251,6 +2253,28 @@
         if (mini) setPane("sig", mini.getAttribute("data-mini"));
         else if (go) setPane(go.getAttribute("data-goto"), go.getAttribute("data-scroll"));
       });
+      // The course's money plan: the pot willing to lose is the trading capital, the rest is a reserve, and the pot's
+      // starting amount is withdrawn once the pot has doubled (trade on profit from then on).
+      var mmLoad = function () { try { return JSON.parse(localStorage.getItem("mm.v1") || "{}"); } catch (e) { return {}; } };
+      var mmPaint = function () {
+        var m = mmLoad(), total = +m.total || 0, pot = +m.pot || 0, cap = money();
+        $("mmTotal").value = total || ""; $("mmPot").value = pot || "";
+        if (!(total > 0 && pot > 0)) { $("mmOut").innerHTML = '<p class="fine">กรอกสองช่องด้านบนเพื่อดูแผน</p>'; return; }
+        var reserve = Math.max(0, total - pot), pct = pot / total * 100, target = 2 * pot, prog = Math.max(0, Math.min(100, (cap - pot) / pot * 100));
+        var row = function (k, v) { return '<div class="risk-row"><span>' + k + "</span><b>" + v + "</b></div>"; };
+        $("mmOut").innerHTML = row("กระเป๋าเทรด", fmt(pot, 0) + " ฿ (" + fmt(pct, 0) + "% ของเงินทั้งหมด)") + row("เงินสำรอง (ไม่เอามาเทรด)", fmt(reserve, 0) + " ฿") +
+          row("ทุนในแอปตอนนี้", fmt(cap, 0) + " ฿" + (Math.abs(cap - pot) < 1 ? "" : cap > pot ? ' <span class="up">(' + fmt(cap - pot, 0, true) + ")</span>" : ' <span class="down">(' + fmt(cap - pot, 0, true) + ")</span>")) +
+          row("ถอนต้นเมื่อทุนถึง", fmt(target, 0) + " ฿ (กำไรเท่าเงินที่ลง)") +
+          '<div class="bar"><i style="width:' + prog + '%"></i></div>' +
+          (cap >= target ? '<div class="callout ok sm">' + ic("check") + "<span>ถึงจุดถอนต้นแล้ว: ถอน " + fmt(pot, 0) + " ฿ ออกจาก Binance แล้วแก้ทุนในแอปเป็นส่วนที่เหลือ (กำไร) · จากนี้เทรดด้วยกำไร</span></div>"
+            : cap < pot * 0.5 ? '<div class="callout bad sm">' + ic("alert") + "<span>กระเป๋าเทรดหายไปเกินครึ่ง: หยุดทบทวนก่อน อย่าเติมจากเงินสำรองเพื่อเอาคืน</span></div>" : "") +
+          (pct > 30 ? '<p class="fine yel">กระเป๋าเทรดเกิน 30% ของเงินทั้งหมด · คอร์สแนะนำ 20–30%</p>' : "");
+      };
+      var mmSave = function () { var m = { total: parseFloat($("mmTotal").value) || 0, pot: parseFloat($("mmPot").value) || 0 }; try { localStorage.setItem("mm.v1", JSON.stringify(m)); } catch (e) { /* this session only */ } mmPaint(); };
+      $("mmTotal").addEventListener("change", mmSave); $("mmPot").addEventListener("change", mmSave);
+      $("mmUse").onclick = function () { var pot = parseFloat($("mmPot").value); if (!(pot > 0)) return; mmSave(); $("smCap").value = pot; $("smCap").dispatchEvent(new Event("change")); mmPaint(); };
+      $("smCap").addEventListener("change", mmPaint);
+      mmRefresh = mmPaint; mmPaint();
       $("smAlerts").onclick = function () { show(false); var b = document.querySelector('[data-tab="guideTab"]'); if (b) b.click(); };
       $("smFull").onclick = function () { show(false); };
       try { var saved = localStorage.getItem("smPane"); if (saved && saved !== "chart" && document.querySelector('#smNav [data-pane="' + saved + '"]')) setPane(saved); } catch (e) { /* optional */ }
@@ -2922,6 +2946,43 @@
     }
     // Candle patterns from the user's course (pin bar, engulfing, doji, three soldiers / crows) on bar i, closed bars only.
     // A reading aid: research/pa/priceaction.js found no edge for them alone in crypto (2024-2026).
+    // Volume profile of bars [from, to): each bar's volume spread evenly over its range into bins. POC = the busiest
+    // price; the value area holds 70% of the volume around it (VAH / VAL).
+    function volumeProfile(from, to, nb) {
+      var lo = Infinity, hi = -Infinity, k;
+      for (k = from; k < to; k++) { lo = Math.min(lo, bars[k].low); hi = Math.max(hi, bars[k].high); }
+      if (!(hi > lo)) return null;
+      var w = (hi - lo) / nb, bins = []; for (k = 0; k < nb; k++) bins.push(0);
+      for (k = from; k < to; k++) {
+        var a = Math.max(0, Math.floor((bars[k].low - lo) / w)), z = Math.min(nb - 1, Math.floor((bars[k].high - lo) / w)), share = (bars[k].volume || 0) / (z - a + 1);
+        for (var j = a; j <= z; j++) bins[j] += share;
+      }
+      var best = 0; bins.forEach(function (v, j) { if (v > bins[best]) best = j; });
+      var total = bins.reduce(function (x, v) { return x + v; }, 0), inside = bins[best], up = best, dn = best;
+      while (inside < 0.7 * total && (up < nb - 1 || dn > 0)) {
+        var nu = up < nb - 1 ? bins[up + 1] : -1, nd = dn > 0 ? bins[dn - 1] : -1;
+        if (nu >= nd) { up++; inside += nu; } else { dn--; inside += nd; }
+      }
+      var mean = total / nb, lvn = [];
+      for (j = 1; j < nb - 1; j++) if (bins[j] < 0.35 * mean && (lo + (j + 0.5) * w) > lo + w && (lo + (j + 0.5) * w) < hi - w) lvn.push(lo + (j + 0.5) * w);
+      return { poc: lo + (best + 0.5) * w, vah: lo + (up + 1) * w, val: lo + dn * w, lvn: lvn };
+    }
+    // The previous whole period's high and low (the course's higher-timeframe range): the day for 15m/1h charts, the week
+    // for 4h, the month for 1d, in Thai time.
+    function previousRange() {
+      var keyOf = tf === "1d" ? function (t) { return new Date(t + 7 * 3600000).toISOString().slice(0, 7); }
+        : tf === "4h" ? function (t) { return Math.floor((t + 7 * 3600000 + 3 * 86400000) / (7 * 86400000)); }
+        : function (t) { return Math.floor((t + 7 * 3600000) / 86400000); };
+      var n = bars.length, cur = keyOf(bars[n - 1].time), prev = null, hi = -Infinity, lo = Infinity;
+      for (var k = n - 1; k >= 0; k--) {
+        var key = keyOf(bars[k].time);
+        if (key === cur) continue;
+        if (prev === null) prev = key;
+        if (key !== prev) break;
+        hi = Math.max(hi, bars[k].high); lo = Math.min(lo, bars[k].low);
+      }
+      return prev === null || !isFinite(hi) ? null : { hi: hi, lo: lo, name: tf === "1d" ? "เดือนก่อน" : tf === "4h" ? "สัปดาห์ก่อน" : "เมื่อวาน" };
+    }
     function atrLast(k) { var n = bars.length, s = 0, c = 0; for (var i = Math.max(1, n - 1 - k); i < n - 1; i++) { s += Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - bars[i - 1].close), Math.abs(bars[i].low - bars[i - 1].close)); c++; } return c ? s / c : NaN; }
     function candlePattern(i) {
       var x = bars[i], p = bars[i - 1], body = Math.abs(x.close - x.open), range = x.high - x.low, top = Math.max(x.open, x.close), bot = Math.min(x.open, x.close);
@@ -3099,9 +3160,26 @@
         dbl = { kind: "Double bottom", dir: 1, level: Math.min(bars[lp[0]].low, bars[lp[1]].low), neck: neckU, done: bars[n - 2].close > neckU };
       }
       if (dbl && $("cvPa").checked) pl(dbl.neck, "#b98cff", (dbl.dir < 0 ? "Neckline M" : "Neckline W"), 2);
+      // Volume profile of the same window as the Fibonacci (closed bars), and the previous period's range.
+      var vp = volumeProfile(Math.max(0, n - 1 - look), n - 1, 40), pr = previousRange();
+      if (vp && $("cvVp").checked) { pl(vp.poc, "#ff9800", "POC", 0, 2); pl(vp.vah, "#8d6e63", "VAH", 2); pl(vp.val, "#8d6e63", "VAL", 2); }
+      if (pr && $("cvVp").checked) { pl(pr.hi, "#26a69a", "สูง" + pr.name, 1); pl(pr.lo, "#ef5350", "ต่ำ" + pr.name, 1); }
+      // Fib of the previous swing (the opposite leg before this one): levels within 0.3 ATR of this swing's are a confluence.
+      var conf = [], atrC = atrLast(14);
+      var legs = upSwing ? [L.filter(function (q) { return q < loI; }).pop(), loI] : [H.filter(function (q) { return q < hiI; }).pop(), hiI];
+      if (legs[0] !== undefined && range > 0) {
+        var a0 = upSwing ? bars[legs[0]].low : bars[legs[0]].high, b0 = upSwing ? bars[legs[1]].low : bars[legs[1]].high;
+        var hiP = Math.max.apply(null, bars.slice(legs[0], legs[1] + 1).map(function (b) { return b.high; })), loP = Math.min.apply(null, bars.slice(legs[0], legs[1] + 1).map(function (b) { return b.low; }));
+        var prevFib = {}; [0.382, 0.5, 0.618, 0.786].forEach(function (r) { prevFib[r] = upSwing ? loP + r * (hiP - loP) : hiP - r * (hiP - loP); });
+        void a0; void b0;
+        [0.382, 0.5, 0.618, 0.786].forEach(function (r) { [0.382, 0.5, 0.618, 0.786].forEach(function (q) {
+          if (Math.abs(fib[r] - prevFib[q]) <= 0.3 * atrC) conf.push({ price: (fib[r] + prevFib[q]) / 2, a: r, b: q });
+        }); });
+        if ($("cvFib").checked) conf.forEach(function (c) { pl(c.price, "#e040fb", "Fib ทับกัน", 0, 2); });
+      }
 
       analyse({ price: bars[n - 1].close, e20: e20[n - 1], e50: e50[n - 1], e200: e200[n - 1], rsi: rsi[n - 1], upSwing: upSwing,
-        hi: hi, lo: lo, fib: fib, ext: ext, sup: lineAt(sup), res: lineAt(res), bb: bb[n - 1], pats: pats, dbl: dbl, atr: atrLast(14), n: n });
+        hi: hi, lo: lo, fib: fib, ext: ext, sup: lineAt(sup), res: lineAt(res), bb: bb[n - 1], pats: pats, dbl: dbl, atr: atrLast(14), n: n, vp: vp, pr: pr, conf: conf });
       if (fit) chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 120), to: n + 3 });
     }
 
@@ -3151,7 +3229,16 @@
       if (a.dbl) items.push("<b>" + a.dbl.kind + "</b> ที่ ≈ " + price(a.dbl.level) + " · Neckline " + price(a.dbl.neck) + " · " + (a.dbl.done ? "ปิดเลย Neckline แล้ว (ยืนยันตามคอร์ส)" : "ยังไม่ยืนยัน รอปิดเลย Neckline"));
       if (a.res !== null && a.price > a.res && a.price - a.res <= a.atr) items.push("<b>Break out + Pull back</b>: ทะลุเทรนด์ไลน์ขาลงแล้วย่อกลับมาใกล้เส้น ≈ " + price(a.res));
       if (a.sup !== null && a.price < a.sup && a.sup - a.price <= a.atr) items.push("<b>Break down + Pull back</b>: หลุดเทรนด์ไลน์ขาขึ้นแล้วเด้งกลับมาใกล้เส้น ≈ " + price(a.sup));
-      items.push("เป้าตามคอร์ส: Fib 161.8 ≈ " + price(a.ext[1.618]) + " (โซนที่ราคามักเจอแรงขาย/ซื้อ ใช้เป็นจุด TP)");
+      if (a.vp) {
+        var z1v = Math.min(a.fib[0.5], a.fib[0.618]) - a.atr, z2v = Math.max(a.fib[0.5], a.fib[0.618]) + a.atr, pocIn = a.vp.poc >= z1v && a.vp.poc <= z2v;
+        items.push("<b>Volume Profile</b>: POC " + price(a.vp.poc) + " · โซนมูลค่า " + price(a.vp.val) + "–" + price(a.vp.vah) + " · ราคาตอนนี้" +
+          (a.price > a.vp.vah ? " เหนือโซน (ฝั่งซื้อคุม)" : a.price < a.vp.val ? " ใต้โซน (ฝั่งขายคุม)" : " ในโซน") +
+          (pocIn ? ' · <span class="up">POC อยู่ในโซน Fib 0.5–0.618 = จุดที่หลายอย่างตรงกัน</span>' : "") +
+          (a.vp.lvn.length ? "<br><small class=\"muted\">ช่องวอลุ่มบาง (ราคามักวิ่งผ่านเร็ว): " + a.vp.lvn.slice(0, 3).map(price).join(", ") + "</small>" : ""));
+      }
+      if (a.pr) items.push("<b>กรอบ" + a.pr.name + "</b>: สูง " + price(a.pr.hi) + " · ต่ำ " + price(a.pr.lo) + " · ราคา" + (a.price > a.pr.hi ? ' <span class="up">ทะลุขึ้นแล้ว</span>' : a.price < a.pr.lo ? ' <span class="down">หลุดลงแล้ว</span>' : "อยู่ในกรอบ"));
+      if (a.conf && a.conf.length) items.push("<b>Fib สองชุดทับกัน</b> (ขาล่าสุดกับขาก่อน): " + a.conf.slice(0, 3).map(function (c) { return price(c.price) + " (" + c.a + " / " + c.b + ")"; }).join(", "));
+      items.push("เป้าตามคอร์ส: Fib 1.272 ≈ " + price(a.ext[1.272]) + " · 1.618 ≈ " + price(a.ext[1.618]) + " (โซนที่ราคามักเจอแรงขาย/ซื้อ ใช้เป็นจุด TP)");
       return '<div class="sm-sec">อ่านกราฟตามคอร์ส (ช่วยดู ไม่ใช่สัญญาณเข้า)</div><ul style="margin:0;padding-left:18px;font-size:14px">' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") +
         '</ul><p class="fine">Pattern ล้วนๆ ทดสอบแล้วไม่ได้เปรียบในคริปโต (research/pa) · ใช้ประกอบการตัดสินใจกับสัญญาณ Trend 4H ของระบบ</p>';
     }
@@ -3180,7 +3267,7 @@
       $("cvPrice").className = cls;
       $("cvChg").innerHTML = '24h <span class="' + cls + '">' + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%</span>";
     }, 1000);
-    ["cvEma", "cvFib", "cvTrend", "cvBb", "cvPa"].forEach(function (id) { $(id).onchange = function () { if (bars.length) draw(false); }; });
+    ["cvEma", "cvFib", "cvTrend", "cvBb", "cvPa", "cvVp"].forEach(function (id) { $(id).onchange = function () { if (bars.length) draw(false); }; });
     window.addEventListener("resize", function () {
       if (chart) { chart.applyOptions({ width: $("cvChart").clientWidth }); rsiChart.applyOptions({ width: $("cvRsi").clientWidth }); }
     });
@@ -3250,7 +3337,7 @@
         '<button type="button" class="mini ghost" id="rtRestore" style="width:100%;margin-top:6px">กู้คืนจากข้อความที่วาง</button><div id="rtStatus" class="status-line"></div></details>';
     }
     // Everything the trader built up on this phone, as one JSON text (no keys: the app has none).
-    var KEEP = ["portfolio.v1", "paper.v2", "liveCheck", "routine.v1", "forward.v1", "alertCoins", "tradeTf", "tpMode", "pfCapital", "pfRisk", "pfTarget", "alertLev", "guide.flags", "floatSeen"];
+    var KEEP = ["portfolio.v1", "paper.v2", "liveCheck", "routine.v1", "forward.v1", "mm.v1", "alertCoins", "tradeTf", "tpMode", "pfCapital", "pfRisk", "pfTarget", "alertLev", "guide.flags", "floatSeen"];
     function backup() {
       var out = { app: "POC Signal", v: 1, at: Date.now(), data: {} };
       KEEP.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) out.data[k] = v; } catch (e) { /* skip */ } });

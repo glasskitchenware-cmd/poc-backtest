@@ -279,6 +279,7 @@ a{color:var(--accent)}
 .link-btn{background:none;border:0;color:var(--yel);font-size:14px;padding:10px 0 2px;width:auto;margin:0;cursor:pointer}
 #homeWatch .watch-row:nth-child(n+4){display:none}
 .fwd-bar{margin:8px 0 6px}
+.mm-card .sm-cap{margin-top:8px}.mm-out{margin-top:8px}
 .card-more{margin-top:8px}.card-more>summary{cursor:pointer;color:var(--muted);font-size:13.5px;padding:10px 0;min-height:44px}
 body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 .mini-row .mr-chips{flex:1 1 auto;min-width:0}.mini-row .mr-px{flex:none;margin-left:6px}
@@ -300,6 +301,14 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
       <button id="smAlerts" class="mini ghost" type="button" style="width:100%;margin-top:8px">ตั้งค่าแจ้งเตือน · แบตเตอรี่ · ความเสี่ยงต่อไม้</button>
       <button id="smFull" class="mini ghost" type="button" style="width:100%;margin-top:8px">เมนูเต็ม (พอร์ต · Paper · Backtest เอง)</button>
       <p class="fine" style="margin:10px 0 0">วิดเจ็ตหน้าจอโฮม: กดค้างที่หน้าจอโฮม → วิดเจ็ต → POC Signal · แสดงสัญญาณล่าสุด สถานะการเช็ก และเวลาแท่ง 4 ชม. ถัดไป อัปเดตเองทุกครั้งที่แอปเช็ก</p>
+    </div>
+    <div class="card mm-card" id="mmCard">
+      <div class="card-hd"><b>แผนแยกกระเป๋า (จากคอร์ส)</b></div>
+      <p class="fine">เงินทั้งหมดไม่ได้เอามาเทรด · เอาเฉพาะส่วนที่ยอมเสียได้ลงสนาม ที่เหลือเก็บสำรองไว้แก้เกม · กำไรเท่าเงินที่ลงเมื่อไร ถอนต้นออก แล้วใช้กำไรรับความเสี่ยงแทน</p>
+      <div class="sm-cap"><label for="mmTotal">เงินทั้งหมด <small>บาท</small></label><input id="mmTotal" type="number" inputmode="decimal" min="0"></div>
+      <div class="sm-cap"><label for="mmPot">ยอมเสียได้ (กระเป๋าเทรด) <small>บาท</small></label><input id="mmPot" type="number" inputmode="decimal" min="0"></div>
+      <div id="mmOut" class="mm-out"></div>
+      <button id="mmUse" class="mini ghost" type="button" style="width:100%;margin-top:8px">ใช้กระเป๋าเทรดเป็นทุนในแอป</button>
     </div>
     <div id="smMoreDyn"></div>
   </div>
@@ -389,6 +398,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
     <label><input type="checkbox" id="cvTrend" checked> เทรนด์ไลน์</label>
     <label><input type="checkbox" id="cvBb"> Bollinger</label>
     <label><input type="checkbox" id="cvPa" checked> Price Action (คอร์ส)</label>
+    <label><input type="checkbox" id="cvVp" checked> Volume Profile + กรอบ TF ใหญ่</label>
   </div>
   <div class="legend" style="margin-top:8px"><span id="cvLive">● กำลังเชื่อมต่อ…</span><span><i style="background:#ffb74d"></i>EMA20</span><span><i style="background:#ba68c8"></i>EMA50</span><span><i style="background:#90a4ae"></i>EMA200</span><span><i style="background:#4dd0e1"></i>เทรนด์ไลน์</span></div>
   <div id="cvChart" class="chart" style="height:420px"></div>

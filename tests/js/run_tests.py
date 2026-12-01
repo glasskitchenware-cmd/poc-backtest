@@ -388,6 +388,11 @@ def main():
     c = r["chartPlan"]
     check("จุดเข้า LONG" in c and "จุดเข้า SHORT" in c and "แท่ง 4 ชม. ปิดเหนือ" in c and "SL ถ้าเข้า LONG" in c and "NaN" not in c,
           "chart tab, no position: the 4h closes that would start a LONG or a SHORT, with SL and TP")
+    check("อ่านกราฟตามคอร์ส" in c and "Volume Profile" in c and "POC" in c and ("กรอบสัปดาห์ก่อน" in c) and "Fib 1.272" in c and "ไม่ใช่สัญญาณเข้า" in c,
+          "chart tab: the course reading (volume profile POC and value area, last week's range on 4h, Fib targets), marked as a reading aid")
+    r = run(page, "mm_plan", {"storage": dict(h4, **{"mm.v1": json.dumps({"total": 100000, "pot": 30000})}), "capital": 65000, "trendForce": {}, "clickTf": "4h", "waitMs": 15000}, bg=False)
+    check("เงินสำรอง (ไม่เอามาเทรด)70,000 ฿" in r["mmOut"] and "ถอนต้นเมื่อทุนถึง60,000 ฿" in r["mmOut"] and "ถึงจุดถอนต้นแล้ว" in r["mmOut"],
+          "money plan: 100,000 total, 30,000 to trade -> 70,000 reserve; capital 65,000 >= 60,000 -> withdraw the 30,000 and trade on profit")
 
     # Free news, no keys: headlines, Binance announcements and the US calendar on the main screen, the sheet and the alert.
     r = run(page, "news_main", {"storage": h4, "capital": 1_000_000, "trendForce": {"SOLUSDT": "LONG"}, "clickTf": "4h", "waitMs": 15000,
