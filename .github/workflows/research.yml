@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "mtf10000, skills, evidence, tune, pro, robust, sentiment, meanrev, improve, tf, winrate, signalscore, liveodds, pyramid, recent, longonly, career, priceaction, intraday or newsprobe"
+        description: "mtf10000, skills, evidence, tune, pro, robust, sentiment, meanrev, improve, tf, winrate, signalscore, liveodds, pyramid, recent, longonly, career, priceaction, intraday, confluence or newsprobe"
         default: "skills"
 
 jobs:
@@ -588,3 +588,36 @@ jobs:
         run: |
           cp research/intraday/intraday.json /tmp/intraday.json
           bash .github/publish_result.sh intraday /tmp/intraday.json
+
+  confluence:
+    # The user's course: trend + Fib 0.5-0.618 + POC + price action, target 1.272 (research/course/confluence.js).
+    if: ${{ inputs.job == 'confluence' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: python -m pip install requests
+      - name: 15m, 1h, 4h and daily bars, 12 coins, through yesterday
+        working-directory: research/evidence
+        run: |
+          python fetch.py BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT 15m,1h,4h,1d 2020-01 2026-11 > f1.log 2>&1 &
+          python fetch.py XRPUSDT,DOGEUSDT,ADAUSDT,AVAXUSDT 15m,1h,4h,1d 2020-01 2026-11 > f2.log 2>&1 &
+          python fetch.py LINKUSDT,DOTUSDT,TRXUSDT,LTCUSDT 15m,1h,4h,1d 2020-01 2026-11 > f3.log 2>&1 &
+          fail=0; for j in $(jobs -p); do wait $j || fail=1; done
+          cat f1.log f2.log f3.log
+          for tf in 15m 1h 4h 1d; do python fetch_daily.py BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,AVAXUSDT,LINKUSDT,DOTUSDT,TRXUSDT,LTCUSDT $tf 2026-11-01 $(date -u -d yesterday +%F) || true; done
+          exit $fail
+      - working-directory: research/course
+        run: node --max-old-space-size=6000 confluence.js BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,AVAXUSDT,LINKUSDT,DOTUSDT,TRXUSDT,LTCUSDT $(( $(date -u -d 'today 00:00' +%s) * 1000 ))
+      - name: Publish confluence.json (branch research-results)
+        run: |
+          cp research/course/confluence.json /tmp/confluence.json
+          bash .github/publish_result.sh confluence /tmp/confluence.json
