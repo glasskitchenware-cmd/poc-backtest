@@ -1,0 +1,186 @@
+{
+ "generated": "2026-12-01T19:36:04.868Z",
+ "now": "2026-12-01T00:00:00.000Z",
+ "status": "RESEARCH ONLY",
+ "variants": {
+  "15m s786": {
+   "selection": {
+    "n": 17861,
+    "win": 30.4,
+    "avgR": -0.2597,
+    "sumR": -4637.8,
+    "pf": 0.704,
+    "avgPlannedRR": 4.44,
+    "cagrPct": -68.37,
+    "maxDDPct": 99.01,
+    "mar": -0.691,
+    "months": 47,
+    "posMonthsPct": 8.5
+   },
+   "holdout": {
+    "n": 14330,
+    "win": 31.7,
+    "avgR": -0.3091,
+    "sumR": -4429.6,
+    "pf": 0.653,
+    "avgPlannedRR": 4.21,
+    "cagrPct": -79.31,
+    "maxDDPct": 99.02,
+    "mar": -0.801,
+    "months": 35,
+    "posMonthsPct": 2.9
+   }
+  },
+  "15m slow": {
+   "selection": {
+    "n": 14263,
+    "win": 43.1,
+    "avgR": -0.1123,
+    "sumR": -1602.2,
+    "pf": 0.806,
+    "avgPlannedRR": 1.59,
+    "cagrPct": -64.46,
+    "maxDDPct": 98.44,
+    "mar": -0.655,
+    "months": 47,
+    "posMonthsPct": 19.1
+   },
+   "holdout": {
+    "n": 11646,
+    "win": 44.1,
+    "avgR": -0.1304,
+    "sumR": -1519.1,
+    "pf": 0.778,
+    "avgPlannedRR": 1.57,
+    "cagrPct": -73.9,
+    "maxDDPct": 98.15,
+    "mar": -0.753,
+    "months": 35,
+    "posMonthsPct": 17.1
+   }
+  },
+  "1h s786": {
+   "selection": {
+    "n": 4653,
+    "win": 29.5,
+    "avgR": -0.1818,
+    "sumR": -846,
+    "pf": 0.775,
+    "avgPlannedRR": 5.03,
+    "cagrPct": -42.48,
+    "maxDDPct": 89.23,
+    "mar": -0.476,
+    "months": 47,
+    "posMonthsPct": 21.3
+   },
+   "holdout": {
+    "n": 3500,
+    "win": 29.9,
+    "avgR": -0.1825,
+    "sumR": -638.9,
+    "pf": 0.778,
+    "avgPlannedRR": 4.99,
+    "cagrPct": -43.79,
+    "maxDDPct": 82.53,
+    "mar": -0.531,
+    "months": 35,
+    "posMonthsPct": 22.9
+   }
+  },
+  "1h slow": {
+   "selection": {
+    "n": 3588,
+    "win": 42.1,
+    "avgR": -0.0845,
+    "sumR": -303.3,
+    "pf": 0.849,
+    "avgPlannedRR": 1.6,
+    "cagrPct": -17.93,
+    "maxDDPct": 56.62,
+    "mar": -0.317,
+    "months": 48,
+    "posMonthsPct": 31.3
+   },
+   "holdout": {
+    "n": 2751,
+    "win": 42.9,
+    "avgR": -0.0893,
+    "sumR": -245.7,
+    "pf": 0.842,
+    "avgPlannedRR": 1.59,
+    "cagrPct": -19.71,
+    "maxDDPct": 51.3,
+    "mar": -0.384,
+    "months": 35,
+    "posMonthsPct": 28.6
+   }
+  },
+  "4h s786": {
+   "selection": {
+    "n": 914,
+    "win": 30.4,
+    "avgR": -0.1015,
+    "sumR": -92.8,
+    "pf": 0.865,
+    "avgPlannedRR": 5.34,
+    "cagrPct": -6.12,
+    "maxDDPct": 30.58,
+    "mar": -0.2,
+    "months": 42,
+    "posMonthsPct": 38.1
+   },
+   "holdout": {
+    "n": 865,
+    "win": 28,
+    "avgR": -0.2259,
+    "sumR": -195.4,
+    "pf": 0.715,
+    "avgPlannedRR": 5.56,
+    "cagrPct": -15.88,
+    "maxDDPct": 39.88,
+    "mar": -0.398,
+    "months": 35,
+    "posMonthsPct": 22.9
+   }
+  },
+  "4h slow": {
+   "selection": {
+    "n": 736,
+    "win": 42.4,
+    "avgR": -0.0882,
+    "sumR": -64.9,
+    "pf": 0.841,
+    "avgPlannedRR": 1.63,
+    "cagrPct": -4.12,
+    "maxDDPct": 18.55,
+    "mar": -0.222,
+    "months": 42,
+    "posMonthsPct": 33.3
+   },
+   "holdout": {
+    "n": 677,
+    "win": 40.8,
+    "avgR": -0.0953,
+    "sumR": -64.5,
+    "pf": 0.837,
+    "avgPlannedRR": 1.68,
+    "cagrPct": -5.57,
+    "maxDDPct": 18.11,
+    "mar": -0.308,
+    "months": 35,
+    "posMonthsPct": 31.4
+   }
+  }
+ },
+ "chosen": "4h s786",
+ "gate": {
+  ">= 200 trades": "PASS 865",
+  "PF >= 1.15": "FAIL 0.715",
+  "both halves profitable": "FAIL -115.3R / -80.1R",
+  ">= 60% positive months": "FAIL 22.9%",
+  "max DD <= 8% at 0.25%": "FAIL 39.88%",
+  "positive at 2x costs": "FAIL -0.316R/trade",
+  "forward paper": "UNKNOWN"
+ },
+ "passed": false
+}
