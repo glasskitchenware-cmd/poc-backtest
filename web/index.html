@@ -315,7 +315,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 </div>
 <nav class="tabs sm-nav" id="smNav" aria-label="เมนูหลัก"><button data-pane="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-pane="sig"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ<i class="nav-dot hidden" id="navSigDot"></i></button><button data-pane="chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-pane="res"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>ผลทดสอบ</button><button data-pane="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>เพิ่มเติม</button></nav>
 <div id="fullView" class="hidden">
-<nav class="tabs" id="mainTabs"><button data-tab="guideTab"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-tab="signalTab" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ</button><button data-tab="chartTab"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-tab="portTab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M7 6V4h10v2"/></svg>พอร์ต</button><button data-tab="backtestTab"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>Backtest</button></nav>
+<nav class="tabs" id="mainTabs"><button data-tab="guideTab"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-tab="signalTab" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ</button><button data-tab="chartTab"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-tab="portTab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M7 6V4h10v2"/></svg>พอร์ต</button></nav>
 
 <div id="guideTab" class="hidden">
 <section>
@@ -381,7 +381,6 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
     <li>เข้าภายใน 15 นาทีหลังสัญญาณ ราคาวิ่งไปไกลแล้วให้ข้าม ห้ามไล่ราคา</li>
     <li>Isolated ตาม Leverage ในการ์ด ตั้ง SL ตอนเปิดไม้ ห้ามเลื่อน SL ห้ามถัว</li>
     <li>Trend 4H: ไม่มี TP ตายตัว ถือจนแอปเด้ง "ปิดไม้" · แพ้บ่อยกว่าชนะเป็นเรื่องปกติ กำไรมาจากไม้ใหญ่ไม่กี่ไม้</li>
-    <li>Squeeze (H1/M15/M5): ครบ 48 ชม. ยังไม่ชน TP/SL ให้ปิดเอง</li>
     <li>มีข่าวแรง (hack, ล้มละลาย, ระงับถอน) ให้ข้าม</li>
   </ul>
 </details>
@@ -408,7 +407,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 <section>
   <h2>วิเคราะห์ <small id="cvTime" class="muted"></small></h2>
   <div id="cvAnalysis"><p class="muted">เลือกเหรียญเพื่อดูการวิเคราะห์</p></div>
-  <p class="muted" style="font-size:12px;margin:10px 0 0">Fibo/เทรนด์ไลน์ตีอัตโนมัติ ใช้ช่วยดูเท่านั้น</p>
+  <p class="muted" style="font-size:12px;margin:10px 0 0">ตีอัตโนมัติ ช่วยดูเท่านั้น ไม่ใช่สัญญาณเข้า</p>
 </section>
 </div>
 

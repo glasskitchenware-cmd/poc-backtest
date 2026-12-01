@@ -244,7 +244,7 @@ def main():
     r = run(page, "h4_coach", {"storage": h4, "capital": 1_000_000, "trendForce": {"BTCUSDT": "LONG", "ETHUSDT": "SHORT", "SOLUSDT": "HOLD_LONG"}, "clickTf": "4h",
                                "waitMs": 15000, "justClosed": 14_400_000, "openDetails": 8000}, bg=False)
     shown = r["smMain"] + r["coach"]
-    follow = r["smMain"].split("สัญญาณใหม่ · ยังอยู่ในจุดเข้า", 1)[-1].split("จบสัญญาณแล้ว", 1)[0]
+    follow = r["sig"].split("จบสัญญาณแล้ว", 1)[0]
     check("เข้า LONG BTC x" in follow and "เข้า SHORT ETH x" in follow and "BTCUSDT Perp" in follow and r["acts"] == ["card act l st-follow", "card act s st-follow"],
           "can follow now: one order card per signal (BTC LONG, ETH SHORT), the full sheet folded inside")
     check("เหลือเวลาเข้า 13:" in follow and re.search(r"\(ถึง \d\d:15 น\.\)", follow) and re.search(r"ตอนนี้ [\d,.]+ \([+-]0\.00% · [+-]0\.00R จากจุดเข้า\)", follow),
@@ -259,10 +259,10 @@ def main():
     check("ข่าว" in r["more"] and r["routine"], "more pane: the trading plan and the news")
     check(follow.count("VALID SIGNAL") == 2 and follow.count("TRADEABLE") == 2, "signal status (VALID SIGNAL) and execution feasibility (TRADEABLE) are two separate labels")
     check(follow.count("ครบองค์ประกอบสูตร 10/10 (100%)") == 2 and "ไม่ใช่โอกาสชนะ" in follow, "each followable signal shows how completely the rule's conditions are met (10/10)")
-    check("ไม้ของระบบที่อยู่ +0.00R แบบนี้ จบกำไร 35%" in follow, "live odds: a trade at its entry ended in profit 35% of the time in 2020-2026")
+    check("ที่ +0.00R แบบนี้ในอดีต จบกำไร 35%" in follow, "live odds: a trade at its entry ended in profit 35% of the time in 2020-2026")
     check("30 วัน (" in r["smMain"] and "ก่อนหักต้นทุน" in r["smMain"] and "ค่าธรรมเนียม Taker −" in r["smMain"] and "คิดซ้ำเป็นต้นทุน" in r["smMain"] and "→ สุทธิ" in r["smMain"],
           "the last 30 days split into gross R, taker fees, slippage (in prices and charged again), funding and net R")
-    check("ปีที่กำไร" not in r["smMain"] and "79%" not in r["smMain"].split("สัญญาณใหม่ · ยังอยู่ในจุดเข้า")[0], "the untested 'profitable years ≈79%' figure is gone")
+    check("ปีที่กำไร" not in r["smMain"] and "79%" not in r["home"] + r["note"], "the untested 'profitable years ≈79%' figure is gone")
     check("ผลแยกช่วง · กฎเดียวกัน" in r["smMain"] and all(y in r["smMain"] for y in ["2023", "2024", "2025", "2026 (ถึง ก.ย.)", "รวม 2023–2026", "30 วันล่าสุด (สดของระบบ)"]),
           "results by period with the same rule: each year, all of 2023-2026 and the system's last 30 days")
     check("ต้นทุนไป-กลับ" in follow and "ค่าธรรมเนียม Taker ≈" in follow and "funding ≈" in follow, "order cards show fee, slippage and funding in baht")
@@ -334,7 +334,7 @@ def main():
     ended = r["smMain"].split("จบสัญญาณแล้ว", 1)[-1]
     check(r["holds"] == ["card hold l st-ended"] and "จบสัญญาณ · แตะ SL" in ended and re.search(r"ราคาแตะ SL [\d,.]+ ในแท่ง 4 ชม\. นี้ \(ไปถึง [\d,.]+\)", ended),
           "live: the forming 4-hour bar touched the system's SL -> the BTC card moves under ended, with the price reached")
-    note = r["smMain"].split("สัญญาณใหม่ · ยังอยู่ในจุดเข้า", 1)[0]
+    note = r["note"]
     check("แตะ SL ≈ −1.00R" in ended and "LONG BTC แตะ SL แล้ว · จบสัญญาณ" in note and "ถือ 1 ไม้ต่อ" not in note,
           "the ended card shows its result, and the system's note no longer says it holds BTC")
     fwd = {"BTCUSDT|1793232000000": {"symbol": "BTCUSDT", "dir": 1, "entry_time": 1793232000000, "exit_time": 1793404800000, "r": 2.5, "reason": "exit"},
@@ -352,7 +352,7 @@ def main():
                                "justClosed": 14_400_000, "liveMove": {"BTCUSDT": 3}}, bg=False)
     check(r["holds"] == ["card hold l st-hold"] and "ราคาห่างจุดเข้า +0.80R (เกิน 0.5R)" in r["smMain"] and "ตอนนี้ไม่ต้องทำอะไร" in r["smMain"],
           "live: price 3% up = 0.8R from the entry -> too late to follow, nothing to follow now")
-    check("ไม้ของระบบที่อยู่ +0.80R แบบนี้ จบกำไร 79%" in r["smMain"], "live odds follow the live R: +0.8R ended in profit 79% of the time")
+    check("ที่ +0.80R แบบนี้ในอดีต จบกำไร 79%" in r["smMain"], "live odds follow the live R: +0.8R ended in profit 79% of the time")
     check("ใกล้จุดเข้า" in r["smMain"] and re.search(r"ถ้าปิด(เหนือ|ใต้) [\d,.]+", r["smMain"]) and ("อีก " in r["smMain"] or "เลยเส้นแล้ว" in r["smMain"]),
           "coins with nothing open: live distance to the close that would start a trade")
     check("ครบองค์ประกอบสูตร 9/10 (90%)" in r["smMain"], "a position 0.8R from its entry misses one condition (within 0.5R): 9/10")
@@ -369,7 +369,7 @@ def main():
     check(r["packet"]["signals"][0]["kind"] == "EXIT", "exits are never paused")
     r = run(page, "watch_screen", {"storage": h4, "capital": 1_000_000, "trendForce": {"BTCUSDT": "LONG"}, "clickTf": "4h", "waitMs": 15000, "justClosed": 14_400_000,
                                    "realRecent": True}, bg=False)
-    check("NO TRADE · ระบบหยุดเข้าไม้ใหม่" in r["smMain"] and "เฝ้าระวัง" in r["smMain"].split("มุมมองของระบบ")[0] and r["acts"] == ["card act blocked l st-follow"] and "BTCUSDT Perp" not in r["smMain"],
+    check("NO TRADE · ระบบหยุดเข้าไม้ใหม่" in r["smMain"] and "เฝ้าระวัง" in r["sig"] and r["acts"] == ["card act blocked l st-follow"] and "BTCUSDT Perp" not in r["smMain"],
           "on watch: confidence 'เฝ้าระวัง', a NO TRADE banner, the BTC signal shown without an order")
     check("NO TRADE · ระบบเฝ้าระวัง" in r["smMain"] and "TRADEABLE" not in r["smMain"], "on watch: the signal's execution label is NO TRADE, not tradeable")
 
@@ -397,7 +397,7 @@ def main():
     # Free news, no keys: headlines, Binance announcements and the US calendar on the main screen, the sheet and the alert.
     r = run(page, "news_main", {"storage": h4, "capital": 1_000_000, "trendForce": {"SOLUSDT": "LONG"}, "clickTf": "4h", "waitMs": 15000,
                                 "justClosed": 14_400_000}, bg=False)
-    n, s = r["news"], r["smMain"]
+    n, s = r["news"], r["smMain"] + r["note"]
     check("ข่าวเศรษฐกิจแรงใน 24 ชม.: CPI m/m" in r["newsTop"], "main screen: a high-impact US release in the next 24 h is flagged at the top")
     check("ปฏิทินเศรษฐกิจสหรัฐ" in n and "CPI m/m" in n and "Unemployment Claims" in n and "GDP q/q" not in n, "calendar: US releases only, with their Thai times")
     check("Solana network outage" in n and "Binance · Delisting" in n and "SOL" in n and "ไม่มี AI" in n, "headlines from the free sources, coins tagged, no AI")
@@ -476,7 +476,7 @@ def main():
     check("แย่กว่าที่ผลทดสอบเคยเจอ" in r["paperCheck"] and "ทดสอบแพ้ติดกันสูงสุด 17 ไม้" in r["paperCheck"],
           "Paper: a record worse than anything in the test says stop new entries and review")
     r = run(page, "main_normal", {"storage": h4, "capital": 1_000_000, "trendForce": {}, "clickTf": "4h", "waitMs": 15000, "trendEvidence": evidence_with(NORMAL)}, bg=False)
-    check("เฝ้าระวัง" not in r["smMain"].split("มุมมองของระบบ")[0], "a recent record within the test's range does not put the system on watch")
+    check("เฝ้าระวัง" not in r["sig"], "a recent record within the test's range does not put the system on watch")
     check("ปกติของสูตรนี้" in r["smMain"] and "แพ้ติดกันได้ถึง 17 ไม้" in r["smMain"] and "ไม่ใช่สูตรพัง" in r["smMain"], "main screen: what is normal for the rule")
     r = run(page, "main_calendar", {"storage": h4, "capital": 1_000_000, "trendForce": {"BTCUSDT": "LONG"}, "clickTf": "4h", "waitMs": 15000, "calendar": {"p5": 0, "min": -9999}}, bg=False)
     check("ต่ำกว่าปกติ" in r["res"] and "30 วันตามปฏิทิน" in r["res"] and "อยู่ในช่วงปกติของผลทดสอบ" not in r["res"],
