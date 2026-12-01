@@ -315,7 +315,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 </div>
 <nav class="tabs sm-nav" id="smNav" aria-label="เมนูหลัก"><button data-pane="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-pane="sig"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ<i class="nav-dot hidden" id="navSigDot"></i></button><button data-pane="chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-pane="res"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>ผลทดสอบ</button><button data-pane="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>เพิ่มเติม</button></nav>
 <div id="fullView" class="hidden">
-<nav class="tabs" id="mainTabs"><button data-tab="guideTab"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-tab="signalTab" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ</button><button data-tab="chartTab"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-tab="portTab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M7 6V4h10v2"/></svg>พอร์ต</button><button data-tab="backtestTab"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>Backtest</button></nav>
+<nav class="tabs" id="mainTabs"><button data-tab="guideTab"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-tab="signalTab" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ</button><button data-tab="chartTab"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-tab="portTab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M7 6V4h10v2"/></svg>พอร์ต</button></nav>
 
 <div id="guideTab" class="hidden">
 <section>
@@ -381,7 +381,6 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
     <li>เข้าภายใน 15 นาทีหลังสัญญาณ ราคาวิ่งไปไกลแล้วให้ข้าม ห้ามไล่ราคา</li>
     <li>Isolated ตาม Leverage ในการ์ด ตั้ง SL ตอนเปิดไม้ ห้ามเลื่อน SL ห้ามถัว</li>
     <li>Trend 4H: ไม่มี TP ตายตัว ถือจนแอปเด้ง "ปิดไม้" · แพ้บ่อยกว่าชนะเป็นเรื่องปกติ กำไรมาจากไม้ใหญ่ไม่กี่ไม้</li>
-    <li>Squeeze (H1/M15/M5): ครบ 48 ชม. ยังไม่ชน TP/SL ให้ปิดเอง</li>
     <li>มีข่าวแรง (hack, ล้มละลาย, ระงับถอน) ให้ข้าม</li>
   </ul>
 </details>
@@ -408,7 +407,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 <section>
   <h2>วิเคราะห์ <small id="cvTime" class="muted"></small></h2>
   <div id="cvAnalysis"><p class="muted">เลือกเหรียญเพื่อดูการวิเคราะห์</p></div>
-  <p class="muted" style="font-size:12px;margin:10px 0 0">Fibo/เทรนด์ไลน์ตีอัตโนมัติ ใช้ช่วยดูเท่านั้น</p>
+  <p class="muted" style="font-size:12px;margin:10px 0 0">ตีอัตโนมัติ ช่วยดูเท่านั้น ไม่ใช่สัญญาณเข้า</p>
 </section>
 </div>
 
@@ -1778,7 +1777,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "8.4";
+  var APP_VERSION = "8.5";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -3036,7 +3035,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var row = function (k, v) { return '<div class="risk-row"><span>' + k + "</span><b>" + v + "</b></div>"; };
       var enough = F.n >= 200;
       return '<div class="card fwd-card"><div class="card-hd"><b>ทดสอบล่วงหน้า (Forward)</b><span class="chip ' + (enough ? "good" : "warn") + '">' + F.n + " / 200 ไม้</span></div>" +
-        '<p class="fine">ทุกไม้ที่ระบบให้สัญญาณตั้งแต่ ' + since + " บนข้อมูลใหม่ที่ไม่มีใครเห็นตอนเลือกและทดสอบสูตร · เก็บให้อัตโนมัติ ไม่ต้องบันทึกเอง · เป็นหลักฐานชุดเดียวที่ตัดสินได้จริงว่าใช้เงินจริงได้ไหม</p>" +
+        '<p class="fine">ทุกไม้ตั้งแต่ ' + since + " · ข้อมูลใหม่ที่สูตรไม่เคยเห็น · เก็บอัตโนมัติ</p>" +
         '<div class="bar fwd-bar"><i style="width:' + Math.min(100, F.n / 2) + '%"></i></div>' +
         (F.n ? row("ไม้ที่ปิดแล้ว", F.n + " ไม้ · ชนะ " + fmt(F.win, 0) + '% · รวม <span class="' + tone(F.sumR) + '">' + fmt(F.sumR, 1, true) + "R</span> · เฉลี่ย " + fmt(F.avgR, 3, true) + "R") +
           row("PF ≥ 1.15", (F.pf !== null ? fmt(F.pf, 2) : "—") + " · " + (enough ? P(F.pf >= 1.15) : "รอครบ 200 ไม้")) +
@@ -3044,24 +3043,24 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           row("ลงลึกสุด ≤ 8% (เสี่ยง 0.25%)", fmt(F.ddPct, 1) + "% · " + (enough ? P(F.ddPct <= 8) : "รอครบ 200 ไม้"))
           : '<p class="fine">ยังไม่มีไม้ที่ปิด · ระบบเข้าไม้ราว 1–2 ไม้ต่อวันรวม 12 เหรียญ ครบ 200 ไม้ราว 4–6 เดือน</p>') +
         (F.open.length ? row("ถืออยู่", F.open.length + " ไม้ · ตอนนี้ " + fmt(F.open.reduce(function (a, t) { return a + t.r; }, 0), 2, true) + "R") : "") +
-        '<p class="fine">ผลเป็นของระบบจำลองตามสูตร (ค่าธรรมเนียม slippage funding หักแล้ว) ไม่ใช่ไม้ใน Binance ของคุณ · ล้างข้อมูลแอปแล้วไม้ที่เก่ากว่า 250 วันจะหาย</p></div>';
+        '<p class="fine">ระบบจำลอง หักต้นทุนแล้ว · ไม่ใช่ไม้ใน Binance ของคุณ</p></div>';
     }
+    // Every other rule tested out of sample and dropped from the app (research/ and docs/PRO-TRADER.md hold the numbers).
     function validationHtml() {
+      var FAILED_RULES = "ไม่ผ่านทั้งหมด · Squeeze M5–H1, Long อย่างเดียว, โมเมนตัม, Price Action, เทรดจบในวัน";
       var L = window.EVIDENCE_LEDGER, rows = L && L.gate ? Object.keys(L.gate).map(function (k) { return [k, L.gate[k]]; }) : [
         ["OOS ใหม่ที่ไม่เคยแตะ ≥ 200 ไม้", "UNKNOWN · ยังไม่มี (ข้อมูล 2020–2026 ถูกดูแล้วทั้งหมด)"],
         ["ผลปี 2025 และ 2026", "UNKNOWN · กำไรเฉลี่ยแยกจากศูนย์ไม่ได้ (ดูตารางผลแยกช่วง)"],
         ["Paper ล่วงหน้า (forward)", "UNKNOWN · ยังไม่มีบันทึก"]];
       var tag = function (v) { var t = String(v); return '<b class="' + (t.indexOf("PASS") === 0 ? "up" : t.indexOf("FAIL") === 0 ? "down" : "yel") + '">' + esc(t) + "</b>"; };
       return '<div class="card valid-card"><div class="card-hd"><b>สถานะก่อนใช้เงินจริง</b><span class="chip bad">NOT VALIDATED</span></div>' +
-        '<p class="fine">Trend 4H (สูตรที่แอปใช้): ผ่าน walk-forward 2023–2026 แต่ยังไม่ผ่านเกณฑ์อนุมัติที่ล็อกไว้ก่อนใช้เงินจริง</p>' +
-        (L ? '<p class="fine">ตรวจบัญชีอิสระ (ข้อมูลถึง ' + esc(String(L.now || "").slice(0, 10)) + "): คิดใหม่ทุกไม้จากแท่งเทียน " + fmt(L.trades, 0) + " ไม้ ตรงกับแอปทุกไม้ · 2023–ก.ย. 2026 แบบที่แอปใช้ " +
+        '<p class="fine">Trend 4H ผ่าน walk-forward 2023–2026 · ยังไม่ผ่านเกณฑ์ก่อนใช้เงินจริง</p>' +
+        (L ? '<details class="card-more"><summary>ตรวจบัญชีอิสระ</summary><p class="fine">ตรวจบัญชีอิสระ (ข้อมูลถึง ' + esc(String(L.now || "").slice(0, 10)) + "): คิดใหม่ทุกไม้จากแท่งเทียน " + fmt(L.trades, 0) + " ไม้ ตรงกับแอปทุกไม้ · 2023–ก.ย. 2026 แบบที่แอปใช้ " +
           fmt(L.avg.legacy, 3, true) + "R/ไม้ → คิด slippage ครั้งเดียว + funding จริงของ Binance " + fmt(L.avg.fillsSigned, 3, true) + "R/ไม้ · ต้นทุน 2 เท่า " + fmt(L.avg.x2, 3, true) +
-          'R/ไม้ · ต.ค. 2026: ' + L.oct.n + ' ไม้ <span class="down">' + fmt(L.oct.sumR, 1, true) + "R</span></p>" : "") +
+          'R/ไม้ · ต.ค. 2026: ' + L.oct.n + ' ไม้ <span class="down">' + fmt(L.oct.sumR, 1, true) + "R</span></p></details>" : "") +
         rows.map(function (r) { return '<div class="risk-row"><span>' + esc(r[0]) + "</span>" + tag(r[1]) + "</div>"; }).join("") +
-        '<div class="risk-row"><span>Squeeze v2 (M5–H1)</span><b class="down">NOT VALIDATED · ม.ค.–ก.ย. 2026 ขาดทุนทุกกราฟ</b></div>' +
-        '<div class="risk-row"><span>Trend 4H เฉพาะ LONG</span><b class="down">ไม่ผ่าน · SHORT ทำกำไรใน 2020–22, 25 เหรียญใหม่ และ Spot 2017–19</b></div>' +
-        '<div class="risk-row"><span>โมเมนตัม 3 แบบ (ทดสอบ 28 ต.ค.)</span><b class="down">ไม่ผ่าน · ม.ค. 2025–ต.ค. 2026 ดีสุด +3.3%/ปี เดือนบวก 55%</b></div>' +
-        '<p class="fine">ผ่าน = ทุกข้อผ่าน · UNKNOWN ไม่นับเป็นผ่าน · สัญญาณยังแจ้งตามสูตรเพื่อให้ตัดสินใจเอง ไม่ใช่คำแนะนำให้ลงเงิน</p></div>';
+        '<div class="risk-row"><span>สูตรอื่นที่ทดสอบแล้ว</span><b class="down">' + FAILED_RULES + '</b></div>' +
+        '<p class="fine">UNKNOWN ไม่นับเป็นผ่าน · สัญญาณไม่ใช่คำแนะนำให้ลงเงิน</p></div>';
     }
     function periodsHtml() {
       var T = window.EVIDENCE_TREND, k = trendLadder() ? "ladder" : "rule", R = T && T.robust && T.robust.base && T.robust.base[k], all = T && (k === "ladder" ? T.ladder.test : T.all);
@@ -3245,8 +3244,8 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       noteOf = { list: list, held: held };
       var noTrade = paused ? '<div class="callout bad">' + ic("alert") + "<div><b>NO TRADE · ระบบหยุดเข้าไม้ใหม่</b><small>" + RECENT.N + " ไม้ล่าสุดของระบบรวม " +
         fmt(RECENT.last, 1, true) + "R แย่กว่าที่ผลทดสอบเคยเจอในช่วงยาวเท่ากัน (" + fmt(RECENT.band.min, 1, true) + "R) · ผลทดสอบไม่ครอบคลุมสภาพนี้แล้ว · ไม้ที่ถืออยู่ยังแจ้งปิดตามปกติ · กลับมาแจ้งเข้าเมื่อกลับเข้ากรอบ</small></div></div>" : "";
-      var sig = '<div class="pane-hd">สัญญาณ</div><div id="smNote">' + traderNote(list, held) + "</div>" + noTrade;
-      sig += '<div class="sec-hd">สัญญาณใหม่ · ยังอยู่ในจุดเข้า <span class="cnt" id="cntFollow"></span><small id="feedSt">กำลังต่อราคาสด…</small></div><div id="smNewsTop">' + News.topHtml() + "</div>" +
+      var sig = '<div class="pane-hd">สัญญาณ</div>' + noTrade;
+      sig += '<div class="sec-hd">สัญญาณใหม่ <span class="cnt" id="cntFollow"></span><small id="feedSt">กำลังต่อราคาสด…</small></div>' +
         '<div id="grpFollow">' + cards + "</div>" + idle +
         results.filter(function (r) { return r.signal && r.signal.below_minimum && !r.signal.noCapital; }).map(function (r) {
           return '<p class="fine"><b class="down">INVALID SIGNAL</b> ' + coin(r) + " " + (r.signal.dir > 0 ? "LONG" : "SHORT") + ": " + esc(r.signal.reject) + "</p>";
@@ -3284,13 +3283,13 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           '<p class="fine hidden"></p></div><button class="link-btn" type="button" data-goto="sig" data-scroll="secWatch">ดูทั้งหมด ' + watch.length + " เหรียญ ›</button></div>" : "");
       // Results: how the rule did, by period, and what is and is not validated.
       var T = window.EVIDENCE_TREND, port = T && T.portfolio && T.portfolio[String(trendRiskPct())];
-      var res = '<div class="pane-hd">ผลทดสอบ</div>' + forwardHtml(F) + validationHtml() + periodsHtml() + perfHtml() + confidenceHtml() +
+      var res = '<div class="pane-hd">ผลทดสอบ</div>' + forwardHtml(F) + perfHtml() + validationHtml() + '<details class="card-more res-more"><summary>ผลย้อนหลังแยกช่วง · ความเชื่อมั่น</summary>' + periodsHtml() + confidenceHtml() +
         (normalText() ? '<div class="card"><p>' + esc(normalText()) + '</p><p class="fine">ผลจริงอยู่ในกรอบนี้ = สูตรทำงานปกติ ไม่ใช่สูตรพัง · เทียบผลจริงได้ที่ เพิ่มเติม → เมนูเต็ม → พอร์ต → Paper' +
           (lc ? " (ล่าสุด: " + esc(lc.text.split(":")[0]) + ", " + lc.n + " ไม้)" : "") + "</p></div>" : "") +
         (port ? '<div class="card"><p>ผลทดสอบ ' + trendPeriod() + " (12 เหรียญ, walk-forward): เสี่ยง " + trendRiskPct() + "%/ไม้ → พอร์ตโตเฉลี่ยปีละ " +
-          fmt(port.cagr, 1, true) + "% · ช่วงแย่สุด −" + fmt(port.maxDD, 1) + "% · ชนะ " + fmt(T.all.win, 0) + '% ของไม้</p><p class="fine">ผลจริงมักแย่กว่าทดสอบ · สัญญาณไม่ใช่คำสั่งซื้อขาย</p></div>' : "");
+          fmt(port.cagr, 1, true) + "% · ช่วงแย่สุด −" + fmt(port.maxDD, 1) + "% · ชนะ " + fmt(T.all.win, 0) + '% ของไม้</p><p class="fine">ผลจริงมักแย่กว่าทดสอบ · สัญญาณไม่ใช่คำสั่งซื้อขาย</p></div>' : "") + "</details>";
       h = '<div class="sm-pane" data-pane="home">' + home + '</div><div class="sm-pane" data-pane="sig">' + sig + '</div><div class="sm-pane" data-pane="res">' + res + "</div>";
-      var more = Routine.html() + '<div class="sec-hd">ข่าว</div>' + newsBox();
+      var more = '<div id="smNote">' + traderNote(list, held) + '</div>' + Routine.html() + '<div class="sec-hd">ข่าว</div><div id="smNewsTop">' + News.topHtml() + "</div>" + newsBox();
       LCended = endedStatic;
       return { html: h, more: more, held: held, entries: entries };
     }
@@ -3741,8 +3740,8 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           '<li class="note">นี่คือความครบของเงื่อนไขสูตร ไม่ใช่โอกาสชนะ · ไม้ที่ครบ 100% ในอดีตชนะราว 1 ใน 3 กำไรมาจากไม้ใหญ่</li>';
         var od = st.g === "ended" ? null : oddsAt(st.off, st.why === "tp" || c.tpDone);
         var ci = od ? wilsonPct(Math.round(od.win * od.n / 100), od.n) : null;
-        set("[data-odds]", od ? "ไม้ของระบบที่อยู่ " + fmt(st.off, 2, true) + "R แบบนี้ จบกำไร " + fmt(od.win, 0) + "% (ช่วง 95% " + fmt(ci[0], 0) + "–" + fmt(ci[1], 0) +
-          "%) · เฉลี่ยจบ " + fmt(od.avgR, 2, true) + "R · " + od.n + " ครั้ง 12 เหรียญ 2020–2026 · นับ R จากจุดเข้าของระบบ ไม่ใช่ของคนที่เข้าตอนนี้" : "", "odds " + (od ? od.win >= 55 ? "up" : od.win <= 45 ? "down" : "neu" : ""));
+        set("[data-odds]", od ? "ที่ " + fmt(st.off, 2, true) + "R แบบนี้ในอดีต จบกำไร " + fmt(od.win, 0) + "% (" + fmt(ci[0], 0) + "–" + fmt(ci[1], 0) +
+          "%) · เฉลี่ยจบ " + fmt(od.avgR, 2, true) + "R · " + od.n + " ครั้ง 2020–2026" : "", "odds " + (od ? od.win >= 55 ? "up" : od.win <= 45 ? "down" : "neu" : ""));
         set("[data-dsl]", "จากราคาตอนนี้ " + pc(c.sl) + " · จากจุดเข้า " + fmt(-c.k / c.e * 100, 2) + "%");
         if (c.tp) set("[data-dtp]", "อีก " + pc(c.tp));
         if (st.g !== "ended" && c.order && zz && zz.blocked) {
