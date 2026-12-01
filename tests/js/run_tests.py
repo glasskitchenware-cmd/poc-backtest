@@ -207,11 +207,19 @@ def main():
 
     now = int(time.time() * 1000)
     loss = {"trades": [{"id": 1, "symbol": "BTCUSDT", "entry": 1, "stop": 0.9, "qty": 1, "fx": 33, "risk": 1000, "dir": 1, "fee": 0.0007, "lev": 10,
-                        "entry_time": now - 3 * 86_400_000, "exit_time": now - 2 * 86_400_000, "exit": 0.85, "pnl": -500_000, "r": -500, "closed": True}], "nextId": 2}
+                        "entry_time": now - 3 * 86_400_000, "exit_time": now - 2 * 86_400_000, "exit": 0.85, "pnl": -500_000, "r": -500, "closed": True,
+                        "exit_rule": "ออกเมื่อแอปเด้งปิดไม้ (แท่ง 4 ชม. ปิดหลุด 10 แท่ง)"}], "nextId": 2}
     r = run(page, "h4_paused", {"storage": dict(h4, **{"portfolio.v1": json.dumps(loss)}), "capital": 1_000_000,
                                 "trendForce": {"BTCUSDT": "EXIT_LONG", "ETHUSDT": "LONG"}})
     pk = r["packet"]
     check(pk["note"] != "" and [s["kind"] for s in pk["signals"]] == ["EXIT", "BLOCKED"], "drawdown stop: new entries paused (the ETH signal notifies as BLOCKED, no order), the exit still goes out")
+
+    # The same loss saved from the old Squeeze rule (no Trend exit rule): kept and shown apart, never deleted, and it
+    # does not stop the current formula's entries.
+    oldl = json.loads(json.dumps(loss)); del oldl["trades"][0]["exit_rule"]; oldl["trades"][0]["hold_hours"] = 48
+    r = run(page, "h4_old_rule", {"storage": dict(h4, **{"portfolio.v1": json.dumps(oldl)}), "capital": 1_000_000, "trendForce": {"ETHUSDT": "LONG"}})
+    check(r["packet"]["note"] == "" and [s["kind"] for s in r["packet"]["signals"]] == ["ENTRY"] and "สูตรเก่า 1 ไม้" in r["pfClosed"] and "-500,000 ฿" in r["pfClosed"],
+          "old-rule trades: listed apart with their loss, kept in the balance, not counted in the current formula's drawdown stop")
 
     # Trend 4H stop rule from research/pro: a 15% drawdown is inside the test's range (normal for trend following),
     # so entries go on; past the test's deepest drawdown they stop.

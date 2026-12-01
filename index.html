@@ -1777,7 +1777,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "8.5";
+  var APP_VERSION = "8.6";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1995,10 +1995,15 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     }
     function thaiDay(ms) { return new Date(ms + THAI_OFFSET_S * 1000).toISOString().slice(0, 10); }
 
+    // Trades saved from the old rules (Squeeze, before Trend 4H): their money stays in the balance, but they are not
+    // this formula's record, so its stats, monthly result and drawdown stops start after them. Nothing is deleted.
+    function oldRule(t) { return !(t.exit_rule && t.exit_rule.indexOf("แท่ง 4 ชม.") >= 0); }
     function plan() {
-      var st = settings(), closed = data.trades.filter(function (t) { return t.closed; });
+      var st = settings(), done = data.trades.filter(function (t) { return t.closed; });
+      var old = done.filter(oldRule), closed = done.filter(function (t) { return !oldRule(t); });
       closed.sort(function (a, b) { return a.exit_time - b.exit_time; });
-      var balance = st.capital, peak = st.capital, today = thaiDay(Date.now()), dayStart = null, todayPnl = 0;
+      var oldPnl = old.reduce(function (a, t) { return a + t.pnl; }, 0);
+      var balance = st.capital + oldPnl, peak = balance, today = thaiDay(Date.now()), dayStart = null, todayPnl = 0;
       closed.forEach(function (t) {
         if (thaiDay(t.exit_time) === today) { if (dayStart === null) dayStart = balance; todayPnl += t.pnl; }
         balance += t.pnl; peak = Math.max(peak, balance);
@@ -2018,14 +2023,14 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           state = "half"; riskPct = st.risk / 2; message = "พอร์ตลง " + fmt(dd, 1) + "% จากจุดสูงสุด: ลดความเสี่ยงเหลือครึ่งหนึ่ง (" + fmt(riskPct, 2) + "% ต่อไม้) จนกว่าจะกลับขึ้นมา (กติกาที่ผลทดสอบเลือก)";
         }
         return { settings: st, balance: balance, peak: peak, dd: dd, riskPct: riskPct, riskThb: balance * riskPct / 100,
-          state: state, message: message, closed: closed, todayPnl: todayPnl,
+          state: state, message: message, closed: closed, todayPnl: todayPnl, old: old, oldPnl: oldPnl,
           rule: tr.stop.id === "none" && tr.port ? "เทรดทุกสัญญาณ · หยุดเข้าไม้ใหม่ถ้าลงเกิน " + fmt(tr.port.maxDD, 1) + "%" : tr.stop.name };
       }
       if (dd >= HARD_STOP_DD) { state = "stop"; riskPct = 0; message = "หยุดเทรด: ยอดลงจากจุดสูงสุด " + fmt(dd, 1) + "% (เกณฑ์ " + HARD_STOP_DD + "%) ทบทวนระบบก่อนเทรดต่อ"; }
       else if (todayPnl <= -dayStart * DAILY_STOP / 100) { state = "day"; riskPct = 0; message = "หยุดวันนี้: ขาดทุนวันนี้ถึง " + DAILY_STOP + "% แล้ว พรุ่งนี้ค่อยเทรดใหม่"; }
       else if (dd >= HALF_RISK_DD) { state = "half"; riskPct = st.risk / 2; message = "ยอดลง " + fmt(dd, 1) + "% จากจุดสูงสุด: ลดความเสี่ยงเหลือครึ่งหนึ่ง (" + fmt(riskPct, 2) + "% ต่อไม้) จนกว่าจะกลับมา"; }
       return { settings: st, balance: balance, peak: peak, dd: dd, riskPct: riskPct, riskThb: balance * riskPct / 100,
-        state: state, message: message, closed: closed, todayPnl: todayPnl };
+        state: state, message: message, closed: closed, todayPnl: todayPnl, old: old, oldPnl: oldPnl };
     }
 
     function open(sig) {
@@ -2108,6 +2113,10 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         return '<div class="trade"><div><b>' + t.symbol.replace("USDT", "") + "</b> " + price(t.entry) + " → " + price(t.exit) + "<br><small>" + thai(t.exit_time) +
           (t.r !== null ? " · " + fmt(t.r, 2, true) + "R" : "") + '</small></div><div class="' + tone(t.pnl) + '">' + fmt(t.pnl, 0, true) + " ฿</div></div>";
       }).join("") || '<p class="muted">ยังไม่มีไม้ที่ปิด</p>';
+      if (p.old.length) $("pfClosed").innerHTML += '<details class="card-more" id="pfOld"><summary>สูตรเก่า ' + p.old.length + ' ไม้ · <span class="' + tone(p.oldPnl) + '">' + fmt(p.oldPnl, 0, true) +
+        ' ฿</span> · ไม่นับในสถิติสูตรปัจจุบัน</summary>' + p.old.slice().sort(function (a, b) { return b.exit_time - a.exit_time; }).map(function (t) {
+          return '<div class="trade"><div><b>' + t.symbol.replace("USDT", "") + "</b> " + price(t.entry) + " → " + price(t.exit) + "<br><small>" + thai(t.exit_time) + '</small></div><div class="' + tone(t.pnl) + '">' + fmt(t.pnl, 0, true) + " ฿</div></div>";
+        }).join("") + '<p class="fine">เงินยังรวมในยอดคงเหลือ · ไม่ได้ลบ</p></details>';
       Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (b) {
         b.onclick = function () { var id = +b.getAttribute("data-close"); close(id, parseFloat($("exit" + id).value)); };
       });
@@ -3047,7 +3056,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     }
     // Every other rule tested out of sample and dropped from the app (research/ and docs/PRO-TRADER.md hold the numbers).
     function validationHtml() {
-      var FAILED_RULES = "ไม่ผ่านทั้งหมด · Squeeze M5–H1, Long อย่างเดียว, โมเมนตัม, Price Action, เทรดจบในวัน";
+      var FAILED_RULES = "ไม่ผ่านทั้งหมด · Squeeze M5–H1, Long อย่างเดียว, โมเมนตัม, Price Action, เทรดจบในวัน, สูตรคอร์ส (Fibo+POC+แท่งกลับตัว)";
       var L = window.EVIDENCE_LEDGER, rows = L && L.gate ? Object.keys(L.gate).map(function (k) { return [k, L.gate[k]]; }) : [
         ["OOS ใหม่ที่ไม่เคยแตะ ≥ 200 ไม้", "UNKNOWN · ยังไม่มี (ข้อมูล 2020–2026 ถูกดูแล้วทั้งหมด)"],
         ["ผลปี 2025 และ 2026", "UNKNOWN · กำไรเฉลี่ยแยกจากศูนย์ไม่ได้ (ดูตารางผลแยกช่วง)"],
@@ -3184,7 +3193,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       if (lvl) verdict = '<div class="callout ' + lvl + '">' + ic(lvl === "ok" ? "check" : "alert") + "<div><b>" + { ok: "อยู่ในช่วงปกติของผลทดสอบ (ทั้ง 2 แบบวัด)", warn: "ต่ำกว่าปกติ: แย่กว่า 95% ของช่วงในผลทดสอบ แต่ยังไม่แย่เท่าที่เคยเจอ",
           bad: "แย่กว่าที่ผลทดสอบเคยเจอ: สูตรอาจเสื่อม หยุดเข้าไม้ใหม่และทบทวน" }[lvl] + "</b><small>" + lines.join("<br>") +
           (lvl === "ok" ? "" : "<br>ช่วงแบบนี้ควรเสี่ยงต่ำสุด (0.25%) หรือรอให้กลับเข้ากรอบปกติก่อนใช้เงินเพิ่ม") + "</small></div></div>";
-      return '<div class="sec-hd">ผลงานระบบ 30 วัน <small>ไม้ที่ปิดใน 30 วันล่าสุด · ระบบจำลอง</small></div><div class="card perf">' +
+      return '<div class="sec-hd">ผลงานระบบ 30 วัน <small>สูตรปัจจุบัน Trend 4H เท่านั้น · ระบบจำลอง</small></div><div class="card perf">' +
         (closed.length ? '<div class="card-hd"><b>' + closed.length + ' ไม้ที่ปิด</b><small>ชนะ ' + wins + " · แพ้ " + (closed.length - wins) + '</small><b class="big ' + tone(sumR) + '">' + fmt(sumR, 1, true) + "R</b></div>" +
             '<p class="fine">≈ <b class="' + tone(sumR) + '">' + fmt(sumR * risk, 1, true) + "% ของทุน</b> ที่เสี่ยง " + risk + "%/ไม้</p>" + verdict +
             closed.slice(0, 8).map(function (t) {
@@ -3277,7 +3286,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           '<div class="idle-line" id="homeIdle">' + (busyNow ? "กำลังเช็ก " + selectedCoins().length + " เหรียญ…" : "<b>NO SIGNAL</b> · ตอนนี้ไม่มีสัญญาณที่เข้าได้ · แอปเด้งแจ้งเตือนเมื่อมี") + "</div></div>" +
         '<div class="card home-line" data-goto="res"><div><b>ทดสอบล่วงหน้า</b><small class="fine" style="display:block">' + F.n + " / 200 ไม้ · เริ่ม " + thai(FORWARD_FROM).slice(0, 8) + " · แตะดู</small></div>" +
           (F.n ? '<b class="big ' + tone(F.sumR) + '">' + fmt(F.sumR, 1, true) + "R</b>" : '<b class="big muted">—</b>') + "</div>" +
-        '<div class="card home-line" data-goto="res"><div><b>ผล 30 วันของระบบ</b><small class="fine" style="display:block">' + cl.length + " ไม้ที่ปิด" + (word30 ? " · " + word30 : "") + " · แตะดูรายละเอียด</small></div>" +
+        '<div class="card home-line" data-goto="res"><div><b>ผล 30 วันของระบบ</b><small class="fine" style="display:block">Trend 4H · ' + cl.length + " ไม้ที่ปิด" + (word30 ? " · " + word30 : "") + " · แตะดูรายละเอียด</small></div>" +
           '<b class="big ' + tone(sum30) + '">' + fmt(sum30, 1, true) + "R</b></div>" +
         (watch.length ? '<div class="card"><div class="card-hd"><b>ใกล้จุดเข้า</b><small>3 เหรียญที่ใกล้สุด · รอแท่ง 4 ชม. ปิด</small></div><div class="watch" id="homeWatch">' + watchRows +
           '<p class="fine hidden"></p></div><button class="link-btn" type="button" data-goto="sig" data-scroll="secWatch">ดูทั้งหมด ' + watch.length + " เหรียญ ›</button></div>" : "");

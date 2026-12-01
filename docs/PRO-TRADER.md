@@ -321,3 +321,18 @@ tested once on 2024-01..2026-10; every trade opens and closes within the same Th
 All three lost in both periods and on the 25 unseen coins (D1: 28,929 trades, −0.061R). D3 won 56-61% of its trades and
 still lost: the losers are larger than the winners and each round trip pays about 0.14% in fees and slippage. From D1 at
 1x and 2x costs, its edge before costs is about +0.02R per trade, far less than the costs. Not added to the app.
+
+## The user's course as one rule (confluence, 1 Dec 2026)
+
+Protocol fixed before the run (research/course/confluence.js, commit d170cc0): higher-timeframe EMA200 trend, an impulse of at least 3 ATR from the last 5-bar swing, a pullback into Fib 0.5 that closes beyond 0.786, the 100-bar POC inside that zone (±0.5 ATR), a pin bar or engulfing within 3 bars; entry next open, target the 1.272 extension, stop beyond 0.786 or the swing (+0.1 ATR), 50 bars max. 12 coins, costs as the app. Chosen on 2020-2023 by MAR, judged on 2024-now.
+
+| variant | 2020-23 trades | win | avg R | PF | 2024-now trades | win | avg R | PF | positive months |
+|---|---|---|---|---|---|---|---|---|---|
+| 15m s786 | 17,861 | 30.4% | -0.260 | 0.70 | 14,330 | 31.7% | -0.309 | 0.65 | 2.9% |
+| 15m slow | 14,263 | 43.1% | -0.112 | 0.81 | 11,646 | 44.1% | -0.130 | 0.78 | 17.1% |
+| 1h s786 | 4,653 | 29.5% | -0.182 | 0.78 | 3,500 | 29.9% | -0.183 | 0.78 | 22.9% |
+| 1h slow | 3,588 | 42.1% | -0.085 | 0.85 | 2,751 | 42.9% | -0.089 | 0.84 | 28.6% |
+| 4h s786 (chosen) | 914 | 30.4% | -0.102 | 0.87 | 865 | 28.0% | -0.226 | 0.72 | 22.9% |
+| 4h slow | 736 | 42.4% | -0.088 | 0.84 | 677 | 40.8% | -0.095 | 0.84 | 31.4% |
+
+Gate (chosen variant, holdout): PF 0.715 FAIL, both halves lost (-115.3R / -80.1R) FAIL, positive months 22.9% FAIL, max DD 39.9% at 0.25% FAIL, 2x costs -0.316R/trade FAIL. **Not passed.** Every variant lost before costs were doubled, on every timeframe, in both periods. The chart keeps the course's tools (Fib, POC, candle patterns) as a reading aid only; the app's signal stays Trend 4H. Raw result: research/course/confluence_20261201.json.

@@ -84,7 +84,7 @@
       badge: text("liveBadge"), badgeCls: (document.getElementById("liveBadge") || {}).className || "",
       acts: Array.prototype.map.call(document.querySelectorAll("#smMain .act"), function (el) { return el.className; }),
       sheets: Array.prototype.map.call(document.querySelectorAll("#smMain .sm-sheet"), function (el) { return el.className; }),
-      home: (document.querySelector('#smMain [data-pane="home"]') || {}).textContent || "", res: (document.querySelector('#smMain [data-pane="res"]') || {}).textContent || "", sig: (document.querySelector('#smMain [data-pane="sig"]') || {}).textContent || "", note: text("smNote"),
+      home: (document.querySelector('#smMain [data-pane="home"]') || {}).textContent || "", res: (document.querySelector('#smMain [data-pane="res"]') || {}).textContent || "", sig: (document.querySelector('#smMain [data-pane="sig"]') || {}).textContent || "", note: text("smNote"), pfClosed: text("pfClosed"),
       homeRows: Array.prototype.filter.call(document.querySelectorAll("#smMain [data-mini]"), function (el) { return !el.classList.contains("hidden"); }).map(function (el) { return el.textContent; }),
       navPanes: Array.prototype.map.call(document.querySelectorAll("#smNav [data-pane]"), function (b) { return b.getAttribute("data-pane"); }),
       paneOn: document.getElementById("simpleView").getAttribute("data-on"), more: text("smMoreDyn"), mmOut: text("mmOut"), forwardStore: localStorage.getItem("forward.v1") });
