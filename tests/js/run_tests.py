@@ -228,7 +228,7 @@ def main():
     rx = run(page, "riskmax", {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "riskIn": 50}, bg=False)
     check(rx["riskNow"] == "5", "a typed risk above 5% is held at 5%")
     so = r["simOut"]
-    check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ลง Margin 10% ของทุนทุกไม้" in so and "เหลือ 387 ฿" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
+    check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ลง Margin 10% ของทุนทุกไม้" in so and "ลง Margin 10%/ไม้ เหลือ" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
     check(re.search(r"SOL ?[+−][\d,]+ ฿ ?ROE [+−][\d.]+% · x\d+", r["smMain"]), "a held position shows its PNL in baht first, Binance-style")
     check(r["res"].count(" ฿ × x") > 0 and "ROE " in r["res"], "history: each trade shows margin x leverage x price move, so the baht needs no calculation")
     check(re.search(r"ลงเงิน [\d,]+ ฿ × x\d+", rd["ddOut"]) and "โดนSL−" in rd["ddOut"].replace(" ", "") and "วิ่ง 3R" in rd["ddOut"] and "ROE" in rd["ddOut"], "capital page: one trade at the setting in baht: margin x leverage, SL loss, 2R/3R win (" + rd["ddOut"][:120] + ")")

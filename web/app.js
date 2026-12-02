@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.9";
+  var APP_VERSION = "9.10";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -417,7 +417,7 @@
     var data = load();
     function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage optional */ } }
     function settings() {
-      return { capital: readNumber("pfCapital", 10000), risk: readNumber("pfRisk", 0.5), target: readNumber("pfTarget", 3) };
+      return { capital: readNumber("pfCapital", 1000), risk: readNumber("pfRisk", 0.5), target: readNumber("pfTarget", 3) };
     }
     function thaiDay(ms) { return new Date(ms + THAI_OFFSET_S * 1000).toISOString().slice(0, 10); }
 
@@ -905,7 +905,7 @@
         if (x.pos) open.push(Object.assign({ symbol: x.symbol, now: x.close }, x.pos));
       });
       closed.sort(function (a, b) { return a.exit_time - b.exit_time; });
-      var risk = riskPct / 100, capital = readNumber("pfCapital", 10000), money = capital, peak = capital, dd = 0, wins = 0, big = 0, sumR = 0, gp = 0, gl = 0;
+      var risk = riskPct / 100, capital = readNumber("pfCapital", 1000), money = capital, peak = capital, dd = 0, wins = 0, big = 0, sumR = 0, gp = 0, gl = 0;
       var curve = [{ time: Math.floor(startMs / 1000) + THAI_OFFSET_S, value: capital }];
       var rows = closed.map(function (t) {
         var baht = money * risk * t.r;
@@ -989,7 +989,7 @@
       ].map(function (c) { return '<div class="stat"><small>' + c[0] + "</small><b>" + c[1] + "</b><small>" + c[2] + "</small></div>"; }).join("");
       var reason = { stop: "SL", stop_gap: "SL (gap)", target: "TP5R", target_gap: "TP5R", time: "ครบ 48 ชม." };
       // Plain-language view in baht: what the user's own capital would be now.
-      var capital = readNumber("pfCapital", 10000), money = capital, curve = [{ time: Math.floor(startMs / 1000) + THAI_OFFSET_S, value: capital }];
+      var capital = readNumber("pfCapital", 1000), money = capital, curve = [{ time: Math.floor(startMs / 1000) + THAI_OFFSET_S, value: capital }];
       var rows = closed.map(function (t) {
         var frac = Math.abs(t.entry - t.stop) / t.entry, risk = Math.min(LOCK.riskPct / 100, LOCK.marginShare * LOCK.lev * frac);
         var baht = money * risk * t.r;
@@ -1172,7 +1172,7 @@
         // marginPct: margin = that share of the account on every trade at the order's leverage, as many traders size; the
         // stake at the SL is then share x leverage x stop distance (research/pro/marginsize.js).
         var book = function (withAdd, marginPct) {
-          var cap = readNumber("pfCapital", 10000), m = cap, peak = cap, dd = 0, risk = trendRiskPct() / 100;
+          var cap = readNumber("pfCapital", 1000), m = cap, peak = cap, dd = 0, risk = trendRiskPct() / 100;
           all.forEach(function (t) { var f = marginPct ? marginPct / 100 * t.lev * t.stop : risk; m = Math.max(0, m + m * f * (t.r + (withAdd ? t.add : 0))); peak = Math.max(peak, m); dd = Math.max(dd, peak > 0 ? 1 - m / peak : 1); });
           return { start: cap, end: m, dd: 100 * dd };
         };
@@ -1342,7 +1342,7 @@
   // ---- Main screen: what to trade now and every number of the trade, sized from the user's own money ----
   var Simple = (function () {
     var lastScan = 0, timer = null, results = [], fx = 33, busyNow = false, meta = null, lastError = "";
-    function money() { return readNumber("pfCapital", 10000); }
+    function money() { return readNumber("pfCapital", 1000); }
     function signals() {
       var now = Date.now();
       if (isTrend(curTf()) && systemPaused()) return [];
@@ -2465,7 +2465,7 @@
             };
             out.innerHTML = '<p class="fine">ทุน ' + fmt(money(), 0) + " ฿ · เสี่ยง " + trendRiskPct() + "%/ไม้ · " + x.n + " ไม้ · ชนะ " + fmt(x.win, 0) + "%</p>" +
               line("ตามสัญญาณ", x.base) + line("+ เพิ่มไม้ที่ +2R", x.add) + line("ลง Margin 10% ของทุนทุกไม้", x.m10) +
-              '<p class="fine">ทดสอบ 2020–2026 (12 เหรียญ · 3,144 ไม้) ทุน 10,000 ฿: เสี่ยง 1%/ไม้ เหลือ 221,679 ฿ (ลงลึกสุด −57%) · ลง Margin 10%/ไม้ เหลือ 387 ฿ (ลงลึกสุด −100%)</p>' + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
+              '<p class="fine">ทดสอบ 2020–2026 (12 เหรียญ · 3,144 ไม้) ทุน ' + fmt(money(), 0) + " ฿: เสี่ยง 1%/ไม้ เหลือ " + fmt(money() * 22.1679, 0) + " ฿ (ลงลึกสุด −57%) · ลง Margin 10%/ไม้ เหลือ " + fmt(money() * 0.0387, 0) + " ฿ (ลงลึกสุด −100%)</p>' + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
           }).catch(function (e) { out.innerHTML = '<p class="fine down">' + esc(e.message || String(e)) + "</p>"; }).then(function () { simBusy = false; });
         };
       });
