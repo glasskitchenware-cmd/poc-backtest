@@ -217,6 +217,9 @@ def main():
     # Capital page: "if I had traded it" replays the formula from 3 months ago at the capital and risk set, with and
     # without adding a unit at +2R; a held position shows where to add.
     r = run(page, "sim", {"storage": h4, "capital": 100_000, "trendForce": {"SOLUSDT": "HOLD_LONG"}, "clickTf": "4h", "waitMs": 15000, "justClosed": 14_400_000, "sim": 3}, bg=False, virtual_ms=60000)
+    for dd, want in ((10, "0.1"), (20, "0.25"), (30, "0.45"), (50, "0.85")):
+        rd = run(page, "dd" + str(dd), {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "ddSel": dd}, bg=False)
+        check(rd["riskNow"] == want and "เสี่ยง " + want.rstrip("0") in rd["ddOut"].replace("0.10", "0.1"), f"portfolio may fall {dd}% -> risk {want}% per trade ({rd['ddOut']})")
     so = r["simOut"]
     check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
     check("เพิ่มไม้ที่ " in r["smMain"] and "(+2R)" in r["smMain"] and "SL เดิม" in r["smMain"], "a held position shows its add-on level at +2R, same SL")

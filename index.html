@@ -309,9 +309,11 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
     <div class="pane-hd">ทุน</div>
     <div class="card set-card">
       <div class="sm-cap"><label for="smCap">ทุนเทรด <small>บาท</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
-      <label style="margin-top:10px">ยอมขาดทุนต่อไม้ (ถ้าโดน SL) <small>% ของทุน</small>
-        <select id="riskSel"><option value="0.1">0.1%</option><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select>
+      <label style="margin-top:10px">ยอมให้พอร์ตลงได้สูงสุด
+        <select id="ddSel"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option></select>
       </label>
+      <p class="fine" id="ddOut"></p>
+      <select id="riskSel" class="hidden"><option value="0.1">0.1%</option><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select>
       <button id="smAlerts" class="mini ghost" type="button" style="width:100%;margin-top:12px">ตั้งค่าแจ้งเตือน</button>
       <button id="smScan" class="hidden" type="button"></button><button id="smFull" class="hidden" type="button"></button>
     </div>
@@ -1786,7 +1788,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.1";
+  var APP_VERSION = "9.2";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -3946,6 +3948,35 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       $("mmUse").onclick = function () { var pot = parseFloat($("mmPot").value); if (!(pot > 0)) return; mmSave(); $("smCap").value = pot; $("smCap").dispatchEvent(new Event("change")); mmPaint(); };
       $("smCap").addEventListener("change", mmPaint);
       mmRefresh = mmPaint; mmPaint();
+      // The most the portfolio may fall, chosen by the user, sets the risk per trade: the risk whose deepest drawdown in the
+      // walk-forward test (2023-2026, 12 coins, the app's take-profit plan) was that deep, 0.1-1% in 0.05 steps.
+      var ddCurve = function () {
+        var T = window.EVIDENCE_TREND, k = trendLadder() ? "ladder" : "rule", P = T && T.normal && T.normal[k] && T.normal[k].port, pts = [[0, 0]];
+        ["0.25", "0.5", "1"].forEach(function (r) { if (P && P[r]) pts.push([+r, P[r].maxDD]); });
+        return pts;
+      };
+      var riskForDd = function (dd) {
+        var pts = ddCurve(), r = pts[pts.length - 1][0];
+        for (var i = 1; i < pts.length; i++) if (dd <= pts[i][1]) { var a = pts[i - 1], b = pts[i]; r = a[0] + (dd - a[1]) / (b[1] - a[1]) * (b[0] - a[0]); break; }
+        return Math.max(0.1, Math.min(TREND.maxRiskPct, Math.floor(r / 0.05 + 1e-9) * 0.05));
+      };
+      var ddForRisk = function (risk) {
+        var pts = ddCurve();
+        for (var i = 1; i < pts.length; i++) if (risk <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (risk - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); }
+        return pts[pts.length - 1][1];
+      };
+      var ddPaint = function () { $("ddOut").textContent = "= เสี่ยง " + fmt(trendRiskPct(), 2) + "% ต่อไม้ · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(trendRiskPct()), 0) + "%"; };
+      var ddStored = null;
+      try { ddStored = localStorage.getItem("ddLimit"); } catch (e) { /* optional */ }
+      $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); return [10, 15, 20, 30, 40, 50].reduce(function (a, b) { return Math.abs(b - d) < Math.abs(a - d) ? b : a; }); })();
+      $("ddSel").onchange = function () {
+        try { localStorage.setItem("ddLimit", $("ddSel").value); } catch (e) { /* optional */ }
+        var r = riskForDd(+$("ddSel").value);
+        $("pfRisk").value = String(+r.toFixed(2)); $("pfRisk").dispatchEvent(new Event("input"));
+        try { localStorage.setItem("pfRisk", $("pfRisk").value); } catch (e) { /* optional */ }
+        ddPaint(); draw();
+      };
+      ddPaint();
       var simBusy = false;
       Array.prototype.forEach.call(document.querySelectorAll("#simPeriods [data-months]"), function (b) {
         b.onclick = function () {
@@ -5026,7 +5057,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         '<button type="button" class="mini ghost" id="rtRestore" style="width:100%;margin-top:6px">กู้คืนจากข้อความที่วาง</button><div id="rtStatus" class="status-line"></div></details>';
     }
     // Everything the trader built up on this phone, as one JSON text (no keys: the app has none).
-    var KEEP = ["portfolio.v1", "paper.v2", "liveCheck", "routine.v1", "forward.v1", "mm.v1", "alertCoins", "tradeTf", "tpMode", "pfCapital", "pfRisk", "pfTarget", "alertLev", "guide.flags", "floatSeen"];
+    var KEEP = ["portfolio.v1", "paper.v2", "liveCheck", "routine.v1", "forward.v1", "mm.v1", "alertCoins", "tradeTf", "tpMode", "pfCapital", "pfRisk", "pfTarget", "alertLev", "guide.flags", "floatSeen", "ddLimit"];
     function backup() {
       var out = { app: "POC Signal", v: 1, at: Date.now(), data: {} };
       KEEP.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) out.data[k] = v; } catch (e) { /* skip */ } });
