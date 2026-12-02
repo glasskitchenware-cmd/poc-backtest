@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "mtf10000, skills, evidence, tune, pro, robust, sentiment, meanrev, improve, tf, winrate, signalscore, liveodds, pyramid, recent, longonly, career, priceaction, intraday, confluence or newsprobe"
+        description: "mtf10000, skills, evidence, tune, pro, robust, sentiment, meanrev, improve, tf, winrate, signalscore, liveodds, pyramid, marginsize, recent, longonly, career, priceaction, intraday, confluence or newsprobe"
         default: "skills"
 
 jobs:
@@ -366,6 +366,31 @@ jobs:
         run: |
           cp research/pro/pyramid.json /tmp/pyramid.json
           bash .github/publish_result.sh pyramid /tmp/pyramid.json
+
+  marginsize:
+    # "10% of capital as margin per trade" vs the app's risk sizing, on the app's own trades (research/pro/marginsize.js).
+    if: ${{ inputs.job == 'marginsize' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: python -m pip install requests
+      - working-directory: research/evidence
+        run: python fetch.py BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,AVAXUSDT,LINKUSDT,DOTUSDT,TRXUSDT,LTCUSDT 4h 2020-01
+      - working-directory: research/pro
+        run: node marginsize.js BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,AVAXUSDT,LINKUSDT,DOTUSDT,TRXUSDT,LTCUSDT
+      - name: Publish marginsize.json (branch research-results)
+        run: |
+          cp research/pro/marginsize.json /tmp/marginsize.json
+          bash .github/publish_result.sh marginsize /tmp/marginsize.json
 
   recent:
     # The last 30 days rebuilt from archive bars with the app's code, against 2023-2026; every trade as CSV.
