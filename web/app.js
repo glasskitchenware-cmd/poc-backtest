@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.2";
+  var APP_VERSION = "9.3";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1629,7 +1629,7 @@
           (v.win !== null ? '<span class="chip">ชนะ ' + fmt(v.win, 0) + "% (" + v.n + " ไม้ 2023–26)</span>" : "") + "</div>" + liveHead(r.symbol, r.close) +
         '<div class="sz-big"><span>ลงเงิน (Margin)</span><div><b data-m>' + fmt(z.marginB, 0) + "</b><small>บาท · Isolated x" + g.lev + "</small></div></div>" +
         '<div class="facts three">' + fact("เข้า", price(g.entry)) + fact("SL", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
-          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + "</span>") : fact("TP", "รอแจ้งปิด")) +
+          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + '</span><small class="up">+' + fmt(z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, 0) + " ฿</small>") : fact("TP", "รอแจ้งปิด")) +
           fact("ขนาด", '<span data-q>' + qtyTxt(z.qty) + "</span><small>" + coin + "</small>") +
           fact("ถ้าโดน SL", '<span class="down" data-rb>≈ ' + fmt(z.lossB, 0) + ' บาท</span><small data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</small>") +
           fact("เข้าภายใน", thai(g.expires).slice(9, 14) + " น.") + "</div>" +
@@ -2383,7 +2383,7 @@
       var ddPaint = function () { $("ddOut").textContent = "= เสี่ยง " + fmt(trendRiskPct(), 2) + "% ต่อไม้ · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(trendRiskPct()), 0) + "%"; };
       var ddStored = null;
       try { ddStored = localStorage.getItem("ddLimit"); } catch (e) { /* optional */ }
-      $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); return [10, 15, 20, 30, 40, 50].reduce(function (a, b) { return Math.abs(b - d) < Math.abs(a - d) ? b : a; }); })();
+      $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); var o = [10, 15, 20, 30, 40, 50, 60].filter(function (x) { return x >= d - 0.5; }); return o.length ? o[0] : 60; })();
       $("ddSel").onchange = function () {
         try { localStorage.setItem("ddLimit", $("ddSel").value); } catch (e) { /* optional */ }
         var r = riskForDd(+$("ddSel").value);
@@ -2937,7 +2937,7 @@
   }
   var nativeAlerts = !!(window.NativeHttp && window.NativeHttp.setAlerts);
   if (nativeAlerts) {
-    $("autoScanLabel").textContent = "เด้งแยกเหรียญเมื่อมีสัญญาณเข้า/ปิดไม้ (H4/H1/M15/M5 · Android อาจหน่วงแจ้งเตือนเมื่อประหยัดแบต)";
+    $("autoScanLabel").textContent = "แจ้งเตือนสัญญาณ (เข้า · ปิด)";
     try { $("autoScan").checked = window.NativeHttp.alertsEnabled(); } catch (e) { /* ignore */ }
   }
   function batteryCheck() {

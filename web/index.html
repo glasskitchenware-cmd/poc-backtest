@@ -310,11 +310,18 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
     <div class="card set-card">
       <div class="sm-cap"><label for="smCap">ทุนเทรด <small>บาท</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
       <label style="margin-top:10px">ยอมให้พอร์ตลงได้สูงสุด
-        <select id="ddSel"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option></select>
+        <select id="ddSel"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60% (สูงสุด)</option></select>
       </label>
       <p class="fine" id="ddOut"></p>
       <select id="riskSel" class="hidden"><option value="0.1">0.1%</option><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select>
-      <button id="smAlerts" class="mini ghost" type="button" style="width:100%;margin-top:12px">ตั้งค่าแจ้งเตือน</button>
+      <button id="smAlerts" class="hidden" type="button"></button>
+  <label class="checks" style="margin-top:12px"><input type="checkbox" id="autoScan"> <span id="autoScanLabel">แจ้งเตือนสัญญาณ</span></label>
+  <div id="notifBox" class="notice hidden" style="border-color:var(--down);background:rgba(246,70,93,.1)">แจ้งเตือนของแอปนี้ถูกปิดอยู่ในมือถือ สัญญาณจะไม่เด้ง<br><button class="mini" id="notifBtn">เปิดการแจ้งเตือน</button></div>
+  <button class="mini ghost hidden" id="notifTest" type="button" style="width:100%;margin-top:8px">ทดสอบแจ้งเตือน</button>
+  <div id="popupBox" class="hidden"><button class="mini" id="popupBtn" type="button" style="width:100%;margin-top:8px">เปิด "แจ้งเตือนแบบลอย" (Pop-up บนจอ)</button>
+    <small class="muted" style="display:block;font-size:12px;margin-top:4px">ในหน้าที่เปิดขึ้น เปิด: แจ้งเตือนแบบลอย / ป๊อปอัป / แบนเนอร์ · เสียง · หน้าจอล็อก. Xiaomi: "แจ้งเตือนแบบลอย" · OPPO/realme: "แบนเนอร์" · vivo: "แสดงบนหน้าจอ" · Samsung: "ป๊อปอัป"</small></div>
+  <p id="scanLog" class="muted" style="font-size:12px;margin:6px 0 0"></p>
+  <div id="batteryBox" class="notice hidden">มือถือยังจำกัดแบตแอปนี้อยู่ แจ้งเตือนอาจไม่เด้ง<br><button class="mini" id="batteryBtn">อนุญาตให้ทำงานเบื้องหลัง</button><br><small>OPPO/realme/Xiaomi: ตั้งค่า → แอป → POC Signal → แบตเตอรี่ → "ไม่จำกัด" และเปิด "เริ่มอัตโนมัติ"</small></div>
       <button id="smScan" class="hidden" type="button"></button><button id="smFull" class="hidden" type="button"></button>
     </div>
     <div class="hidden"><input id="mmTotal"><input id="mmPot"><div id="mmOut"></div><button id="mmUse" type="button"></button><div id="mmCard"></div></div>
@@ -340,13 +347,6 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 <section>
   <h2>ตั้งค่า</h2>
   <label for="pfCapital">เงินทุน (บาท)</label><input id="pfCapital" type="number" inputmode="decimal" value="10000">
-  <label class="checks" style="margin-top:12px"><input type="checkbox" id="autoScan"> <span id="autoScanLabel">เด้งเมื่อมีสัญญาณเข้าได้ (ต้องเปิดหน้านี้ไว้)</span></label>
-  <div id="notifBox" class="notice hidden" style="border-color:var(--down);background:rgba(246,70,93,.1)">แจ้งเตือนของแอปนี้ถูกปิดอยู่ในมือถือ สัญญาณจะไม่เด้ง<br><button class="mini" id="notifBtn">เปิดการแจ้งเตือน</button></div>
-  <button class="mini ghost hidden" id="notifTest" type="button" style="width:100%;margin-top:8px">ทดสอบแจ้งเตือน (ต้องลอยขึ้นบนจอภายใน 2 วินาที)</button>
-  <div id="popupBox" class="hidden"><button class="mini" id="popupBtn" type="button" style="width:100%;margin-top:8px">เปิด "แจ้งเตือนแบบลอย" (Pop-up บนจอ)</button>
-    <small class="muted" style="display:block;font-size:12px;margin-top:4px">ในหน้าที่เปิดขึ้น เปิด: แจ้งเตือนแบบลอย / ป๊อปอัป / แบนเนอร์ · เสียง · หน้าจอล็อก. Xiaomi: "แจ้งเตือนแบบลอย" · OPPO/realme: "แบนเนอร์" · vivo: "แสดงบนหน้าจอ" · Samsung: "ป๊อปอัป"</small></div>
-  <p id="scanLog" class="muted" style="font-size:12px;margin:6px 0 0"></p>
-  <div id="batteryBox" class="notice hidden">มือถือยังจำกัดแบตแอปนี้อยู่ แจ้งเตือนอาจไม่เด้ง<br><button class="mini" id="batteryBtn">อนุญาตให้ทำงานเบื้องหลัง</button><br><small>OPPO/realme/Xiaomi: ตั้งค่า → แอป → POC Signal → แบตเตอรี่ → "ไม่จำกัด" และเปิด "เริ่มอัตโนมัติ"</small></div>
   <details style="margin-top:12px"><summary>วันประกาศ FOMC (วันงดเข้าไม้)</summary>
     <textarea id="sgFomc" rows="4" style="width:100%;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px ui-monospace,monospace"></textarea>
     <button class="mini" id="sgFomcOk" type="button">ตรวจแล้ว ✓</button>

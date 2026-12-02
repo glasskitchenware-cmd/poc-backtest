@@ -310,11 +310,18 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
     <div class="card set-card">
       <div class="sm-cap"><label for="smCap">ทุนเทรด <small>บาท</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
       <label style="margin-top:10px">ยอมให้พอร์ตลงได้สูงสุด
-        <select id="ddSel"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option></select>
+        <select id="ddSel"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60% (สูงสุด)</option></select>
       </label>
       <p class="fine" id="ddOut"></p>
       <select id="riskSel" class="hidden"><option value="0.1">0.1%</option><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select>
-      <button id="smAlerts" class="mini ghost" type="button" style="width:100%;margin-top:12px">ตั้งค่าแจ้งเตือน</button>
+      <button id="smAlerts" class="hidden" type="button"></button>
+  <label class="checks" style="margin-top:12px"><input type="checkbox" id="autoScan"> <span id="autoScanLabel">แจ้งเตือนสัญญาณ</span></label>
+  <div id="notifBox" class="notice hidden" style="border-color:var(--down);background:rgba(246,70,93,.1)">แจ้งเตือนของแอปนี้ถูกปิดอยู่ในมือถือ สัญญาณจะไม่เด้ง<br><button class="mini" id="notifBtn">เปิดการแจ้งเตือน</button></div>
+  <button class="mini ghost hidden" id="notifTest" type="button" style="width:100%;margin-top:8px">ทดสอบแจ้งเตือน</button>
+  <div id="popupBox" class="hidden"><button class="mini" id="popupBtn" type="button" style="width:100%;margin-top:8px">เปิด "แจ้งเตือนแบบลอย" (Pop-up บนจอ)</button>
+    <small class="muted" style="display:block;font-size:12px;margin-top:4px">ในหน้าที่เปิดขึ้น เปิด: แจ้งเตือนแบบลอย / ป๊อปอัป / แบนเนอร์ · เสียง · หน้าจอล็อก. Xiaomi: "แจ้งเตือนแบบลอย" · OPPO/realme: "แบนเนอร์" · vivo: "แสดงบนหน้าจอ" · Samsung: "ป๊อปอัป"</small></div>
+  <p id="scanLog" class="muted" style="font-size:12px;margin:6px 0 0"></p>
+  <div id="batteryBox" class="notice hidden">มือถือยังจำกัดแบตแอปนี้อยู่ แจ้งเตือนอาจไม่เด้ง<br><button class="mini" id="batteryBtn">อนุญาตให้ทำงานเบื้องหลัง</button><br><small>OPPO/realme/Xiaomi: ตั้งค่า → แอป → POC Signal → แบตเตอรี่ → "ไม่จำกัด" และเปิด "เริ่มอัตโนมัติ"</small></div>
       <button id="smScan" class="hidden" type="button"></button><button id="smFull" class="hidden" type="button"></button>
     </div>
     <div class="hidden"><input id="mmTotal"><input id="mmPot"><div id="mmOut"></div><button id="mmUse" type="button"></button><div id="mmCard"></div></div>
@@ -340,13 +347,6 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 <section>
   <h2>ตั้งค่า</h2>
   <label for="pfCapital">เงินทุน (บาท)</label><input id="pfCapital" type="number" inputmode="decimal" value="10000">
-  <label class="checks" style="margin-top:12px"><input type="checkbox" id="autoScan"> <span id="autoScanLabel">เด้งเมื่อมีสัญญาณเข้าได้ (ต้องเปิดหน้านี้ไว้)</span></label>
-  <div id="notifBox" class="notice hidden" style="border-color:var(--down);background:rgba(246,70,93,.1)">แจ้งเตือนของแอปนี้ถูกปิดอยู่ในมือถือ สัญญาณจะไม่เด้ง<br><button class="mini" id="notifBtn">เปิดการแจ้งเตือน</button></div>
-  <button class="mini ghost hidden" id="notifTest" type="button" style="width:100%;margin-top:8px">ทดสอบแจ้งเตือน (ต้องลอยขึ้นบนจอภายใน 2 วินาที)</button>
-  <div id="popupBox" class="hidden"><button class="mini" id="popupBtn" type="button" style="width:100%;margin-top:8px">เปิด "แจ้งเตือนแบบลอย" (Pop-up บนจอ)</button>
-    <small class="muted" style="display:block;font-size:12px;margin-top:4px">ในหน้าที่เปิดขึ้น เปิด: แจ้งเตือนแบบลอย / ป๊อปอัป / แบนเนอร์ · เสียง · หน้าจอล็อก. Xiaomi: "แจ้งเตือนแบบลอย" · OPPO/realme: "แบนเนอร์" · vivo: "แสดงบนหน้าจอ" · Samsung: "ป๊อปอัป"</small></div>
-  <p id="scanLog" class="muted" style="font-size:12px;margin:6px 0 0"></p>
-  <div id="batteryBox" class="notice hidden">มือถือยังจำกัดแบตแอปนี้อยู่ แจ้งเตือนอาจไม่เด้ง<br><button class="mini" id="batteryBtn">อนุญาตให้ทำงานเบื้องหลัง</button><br><small>OPPO/realme/Xiaomi: ตั้งค่า → แอป → POC Signal → แบตเตอรี่ → "ไม่จำกัด" และเปิด "เริ่มอัตโนมัติ"</small></div>
   <details style="margin-top:12px"><summary>วันประกาศ FOMC (วันงดเข้าไม้)</summary>
     <textarea id="sgFomc" rows="4" style="width:100%;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px ui-monospace,monospace"></textarea>
     <button class="mini" id="sgFomcOk" type="button">ตรวจแล้ว ✓</button>
@@ -1788,7 +1788,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.2";
+  var APP_VERSION = "9.3";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -3214,7 +3214,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           (v.win !== null ? '<span class="chip">ชนะ ' + fmt(v.win, 0) + "% (" + v.n + " ไม้ 2023–26)</span>" : "") + "</div>" + liveHead(r.symbol, r.close) +
         '<div class="sz-big"><span>ลงเงิน (Margin)</span><div><b data-m>' + fmt(z.marginB, 0) + "</b><small>บาท · Isolated x" + g.lev + "</small></div></div>" +
         '<div class="facts three">' + fact("เข้า", price(g.entry)) + fact("SL", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
-          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + "</span>") : fact("TP", "รอแจ้งปิด")) +
+          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + '</span><small class="up">+' + fmt(z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, 0) + " ฿</small>") : fact("TP", "รอแจ้งปิด")) +
           fact("ขนาด", '<span data-q>' + qtyTxt(z.qty) + "</span><small>" + coin + "</small>") +
           fact("ถ้าโดน SL", '<span class="down" data-rb>≈ ' + fmt(z.lossB, 0) + ' บาท</span><small data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</small>") +
           fact("เข้าภายใน", thai(g.expires).slice(9, 14) + " น.") + "</div>" +
@@ -3968,7 +3968,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var ddPaint = function () { $("ddOut").textContent = "= เสี่ยง " + fmt(trendRiskPct(), 2) + "% ต่อไม้ · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(trendRiskPct()), 0) + "%"; };
       var ddStored = null;
       try { ddStored = localStorage.getItem("ddLimit"); } catch (e) { /* optional */ }
-      $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); return [10, 15, 20, 30, 40, 50].reduce(function (a, b) { return Math.abs(b - d) < Math.abs(a - d) ? b : a; }); })();
+      $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); var o = [10, 15, 20, 30, 40, 50, 60].filter(function (x) { return x >= d - 0.5; }); return o.length ? o[0] : 60; })();
       $("ddSel").onchange = function () {
         try { localStorage.setItem("ddLimit", $("ddSel").value); } catch (e) { /* optional */ }
         var r = riskForDd(+$("ddSel").value);
@@ -4522,7 +4522,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
   }
   var nativeAlerts = !!(window.NativeHttp && window.NativeHttp.setAlerts);
   if (nativeAlerts) {
-    $("autoScanLabel").textContent = "เด้งแยกเหรียญเมื่อมีสัญญาณเข้า/ปิดไม้ (H4/H1/M15/M5 · Android อาจหน่วงแจ้งเตือนเมื่อประหยัดแบต)";
+    $("autoScanLabel").textContent = "แจ้งเตือนสัญญาณ (เข้า · ปิด)";
     try { $("autoScan").checked = window.NativeHttp.alertsEnabled(); } catch (e) { /* ignore */ }
   }
   function batteryCheck() {
