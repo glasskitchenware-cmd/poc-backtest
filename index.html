@@ -4053,7 +4053,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
             };
             out.innerHTML = '<p class="fine">ทุน ' + fmt(money(), 0) + " ฿ · เสี่ยง " + trendRiskPct() + "%/ไม้ · " + x.n + " ไม้ · ชนะ " + fmt(x.win, 0) + "%</p>" +
               line("ตามสัญญาณ", x.base) + line("+ เพิ่มไม้ที่ +2R", x.add) + line("ลง Margin 10% ของทุนทุกไม้", x.m10) +
-              '<p class="fine">ทดสอบ 2020–2026 (12 เหรียญ · 3,144 ไม้) ทุน ' + fmt(money(), 0) + " ฿: เสี่ยง 1%/ไม้ เหลือ " + fmt(money() * 22.1679, 0) + " ฿ (ลงลึกสุด −57%) · ลง Margin 10%/ไม้ เหลือ " + fmt(money() * 0.0387, 0) + " ฿ (ลงลึกสุด −100%)</p>' + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
+              '<p class="fine">ทดสอบ 2020–2026 (12 เหรียญ · 3,144 ไม้) ทุน ' + fmt(money(), 0) + " ฿: เสี่ยง 1%/ไม้ เหลือ " + fmt(money() * 22.1679, 0) + " ฿ (ลงลึกสุด −57%) · ลง Margin 10%/ไม้ เหลือ " + fmt(money() * 0.0387, 0) + " ฿ (ลงลึกสุด −100%)</p>" + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
           }).catch(function (e) { out.innerHTML = '<p class="fine down">' + esc(e.message || String(e)) + "</p>"; }).then(function () { simBusy = false; });
         };
       });
