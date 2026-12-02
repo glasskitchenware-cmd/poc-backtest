@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.7";
+  var APP_VERSION = "9.9";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1061,7 +1061,7 @@
   var TF = { "4h": { ms: 14400000, days: 250, name: "4 ชม." }, "1h": { ms: 3600000, days: 100, name: "1 ชม." },
     "15m": { ms: 900000, days: 30, name: "15 นาที" }, "5m": { ms: 300000, days: 14, name: "5 นาที" } };
   // Trend 4H (web/trend.js): the main strategy since v4.4. Risk per trade comes from the portfolio setting, at most 1%.
-  var TREND = { tf: "4h", id: "donchian4h", name: "Trend 4H · Donchian 20/10 · SL 3 ATR · EMA200", maxRiskPct: 1 };
+  var TREND = { tf: "4h", id: "donchian4h", name: "Trend 4H · Donchian 20/10 · SL 3 ATR · EMA200", maxRiskPct: 5 };   // the user sets risk per trade; the tests cover up to 1% (research/pro/marginsize for more)
   function isTrend(tf) { return tf === TREND.tf; }
   function hasTp(g) { return !!(g.tps && g.tps.length); }
   function trendRiskPct() { return Math.max(0.1, Math.min(TREND.maxRiskPct, readNumber("pfRisk", 0.25))); }
@@ -1162,18 +1162,21 @@
           if (!sym) return Promise.resolve();
           return fetchCandles(sym, from, end, function () {}, TREND.tf, true).then(function (bars) {
             var lad = trendLadder(), out = Trend.run(bars, { live: true, tps: lad ? lad.tps : null });
-            out.trades.forEach(function (t) { if (t.entry_time >= startMs && signalled(t)) all.push({ exit_time: t.exit_time, r: t.r, add: addR(bars, t) }); });
+            out.trades.forEach(function (t) { if (t.entry_time >= startMs && signalled(t)) all.push({ exit_time: t.exit_time, r: t.r, add: addR(bars, t), stop: t.risk / t.entry,
+              lev: Math.max(1, Math.min(Math.max(5, Math.min(50, readNumber("alertLev", 10))), Math.floor(1 / (1.5 * t.risk / t.entry + FUT.mmrSafe)))) }); });
           }).catch(function (e) { errors.push(sym.replace("USDT", "")); }).then(function () { done++; if (onStep) onStep(done, coins.length); return worker(); });
         }
         return Promise.all([worker(), worker(), worker()]);
       }).then(function () {
         all.sort(function (a, b) { return a.exit_time - b.exit_time; });
-        var book = function (withAdd) {
+        // marginPct: margin = that share of the account on every trade at the order's leverage, as many traders size; the
+        // stake at the SL is then share x leverage x stop distance (research/pro/marginsize.js).
+        var book = function (withAdd, marginPct) {
           var cap = readNumber("pfCapital", 10000), m = cap, peak = cap, dd = 0, risk = trendRiskPct() / 100;
-          all.forEach(function (t) { m += m * risk * (t.r + (withAdd ? t.add : 0)); peak = Math.max(peak, m); dd = Math.max(dd, 1 - m / peak); });
+          all.forEach(function (t) { var f = marginPct ? marginPct / 100 * t.lev * t.stop : risk; m = Math.max(0, m + m * f * (t.r + (withAdd ? t.add : 0))); peak = Math.max(peak, m); dd = Math.max(dd, peak > 0 ? 1 - m / peak : 1); });
           return { start: cap, end: m, dd: 100 * dd };
         };
-        return { n: all.length, win: all.length ? 100 * all.filter(function (t) { return t.r > 0; }).length / all.length : 0, base: book(false), add: book(true), errors: errors, adds: all.filter(function (t) { return t.add; }).length };
+        return { n: all.length, win: all.length ? 100 * all.filter(function (t) { return t.r > 0; }).length / all.length : 0, base: book(false), add: book(true), m10: book(false, 10), errors: errors, adds: all.filter(function (t) { return t.add; }).length };
       });
     }
     return { run: run };
@@ -1455,7 +1458,8 @@
     // card sets it: the user's setting, lowered so liquidation stays 1.5x beyond the SL.
     function levFor(entry, k) { return Math.max(1, Math.min(Math.max(5, Math.min(50, readNumber("alertLev", 10))), Math.floor(1 / (1.5 * k / entry + FUT.mmrSafe)))); }
     function bahtPnl(b, mg, lev, tag) {
-      return (Math.round(b) >= 0 ? "+" : "−") + fmt(Math.abs(b), 0) + ' ฿ <small class="pnl-sub">' + (tag ? tag + " · " : "") + "ROE " + fmt(mg > 0 ? b / mg * 100 : NaN, 2, true) + "% · x" + lev + "</small>";
+      var a = Math.abs(b), d = a < 10 ? (a < 1 ? 2 : 1) : 0;
+      return (b >= 0 ? "+" : "−") + fmt(a, d) + ' ฿ <small class="pnl-sub">' + (tag ? tag + " · " : "") + "ROE " + fmt(mg > 0 ? b / mg * 100 : NaN, 2, true) + "% · x" + lev + "</small>";
     }
     function fact(k, v) { return "<div><small>" + k + "</small><b>" + v + "</b></div>"; }
     // The live cards of the main screen (new signals and the system's positions), by element id: what paintLive needs to
@@ -2142,7 +2146,7 @@
         var mv = d * (v - e) / e * 100;
         if (el.getAttribute("data-big")) {
           var bp = +el.getAttribute("data-base") * (+el.getAttribute("data-rz") + +el.getAttribute("data-left") * d * (v - e) / k);
-          el.innerHTML = bahtPnl(bp, +el.getAttribute("data-mg"), el.getAttribute("data-lev")); el.className = "big " + tone(Math.round(bp));
+          el.innerHTML = bahtPnl(bp, +el.getAttribute("data-mg"), el.getAttribute("data-lev")); el.className = "big " + tone(bp);
         }
         else { el.textContent = " · " + fmt(mv, 2, true) + "% · " + fmt(d * (v - e) / k, 2, true) + "R"; el.className = mv >= 0 ? "up" : "down"; }
       });
@@ -2410,19 +2414,31 @@
         return pts[pts.length - 1][1];
       };
       // One trade at the setting chosen, in baht: the margin, the leverage, what the SL costs and what a 3R run pays. The stop
-      // distance is the median of the system's own recorded trades (the forward record); 2.5% until it has any.
+      // distance is the median of the system's own recorded trades (the forward record); 6.5% (the median of 2020-2026, research/pro/marginsize) until it has any.
       var ddPaint = function () {
         var st = [];
         try { var fw = JSON.parse(localStorage.getItem("forward.v1") || "{}"); Object.keys(fw).forEach(function (k) { var t = fw[k]; if (t.entry > 0 && t.risk > 0) st.push(t.risk / t.entry); }); } catch (e) { /* none yet */ }
         st.sort(function (a, b) { return a - b; });
-        var sp = st.length ? st[Math.floor(st.length / 2)] : 0.025, rp = trendRiskPct(), loss = money() * rp / 100, lev = levFor(1, sp), size = loss / sp, mg = size / lev;
+        var sp = st.length ? st[Math.floor(st.length / 2)] : 0.065, rp = trendRiskPct(), loss = money() * rp / 100, lev = levFor(1, sp), size = loss / sp, mg = size / lev;
         $("ddOut").innerHTML = '<div class="dd-eg"><div class="dd-h">เสี่ยง ' + fmt(rp, 2) + "% ต่อไม้ = ลงเงิน <b>" + fmt(mg, 0) + " ฿</b> × <b>x" + lev + "</b> (ขนาดไม้ " + fmt(size, 0) + " ฿)</div>" +
           '<div class="dd-r"><span>โดน SL</span><b class="down">−' + fmt(loss, 0) + " ฿</b><small>ROE −" + fmt(loss / mg * 100, 0) + "%</small></div>" +
           '<div class="dd-r"><span>วิ่ง 2R</span><b class="up">+' + fmt(2 * loss, 0) + " ฿</b><small>ROE +" + fmt(2 * loss / mg * 100, 0) + "%</small></div>" +
           '<div class="dd-r"><span>วิ่ง 3R</span><b class="up">+' + fmt(3 * loss, 0) + " ฿</b><small>ROE +" + fmt(3 * loss / mg * 100, 0) + "%</small></div>" +
           "<small>SL ห่าง " + fmt(sp * 100, 1) + "% (" + (st.length ? "กลาง " + st.length + " ไม้ของระบบ" : "ค่าประมาณ") + ") · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(rp), 0) + "%</small></div>";
+        if (rp > 1) $("ddOut").querySelector(".dd-eg>small").textContent = "SL ห่าง " + fmt(sp * 100, 1) + "% · เกิน 1% คือเกินช่วงที่ทดสอบ: ปี 2020–2026 เสี่ยงเฉลี่ย ~2.5%/ไม้ พอร์ตเคยลงลึก 91% · ~5%/ไม้ พอร์ตหมด";
+        if (document.activeElement !== $("riskIn")) $("riskIn").value = String(+rp.toFixed(2));
       };
       $("smCap").addEventListener("change", function () { setTimeout(ddPaint, 0); });
+      // Risk per trade typed by the user (0.1-5% of the portfolio).
+      $("riskIn").onchange = function () {
+        var v = parseFloat($("riskIn").value);
+        if (!(v > 0)) { ddPaint(); return; }
+        v = Math.max(0.1, Math.min(TREND.maxRiskPct, v));
+        $("riskIn").value = String(v);
+        $("pfRisk").value = String(v); $("pfRisk").dispatchEvent(new Event("input"));
+        try { localStorage.setItem("pfRisk", String(v)); } catch (e) { /* optional */ }
+        ddPaint(); draw();
+      };
       var ddStored = null;
       try { ddStored = localStorage.getItem("ddLimit"); } catch (e) { /* optional */ }
       $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); var o = [10, 15, 20, 30, 40, 50, 60].filter(function (x) { return x >= d - 0.5; }); return o.length ? o[0] : 60; })();
@@ -2448,7 +2464,8 @@
               return '<div class="sim-row"><span>' + name + '</span><b class="' + tone(pct) + '">' + fmt(b.end, 0) + ' ฿</b><small><span class="' + tone(pct) + '">' + fmt(pct, 1, true) + "%</span> · ลงลึกสุด −" + fmt(b.dd, 0) + "%</small></div>";
             };
             out.innerHTML = '<p class="fine">ทุน ' + fmt(money(), 0) + " ฿ · เสี่ยง " + trendRiskPct() + "%/ไม้ · " + x.n + " ไม้ · ชนะ " + fmt(x.win, 0) + "%</p>" +
-              line("ตามสัญญาณ", x.base) + line("+ เพิ่มไม้ที่ +2R", x.add) + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
+              line("ตามสัญญาณ", x.base) + line("+ เพิ่มไม้ที่ +2R", x.add) + line("ลง Margin 10% ของทุนทุกไม้", x.m10) +
+              '<p class="fine">ทดสอบ 2020–2026 (12 เหรียญ · 3,144 ไม้) ทุน 10,000 ฿: เสี่ยง 1%/ไม้ เหลือ 221,679 ฿ (ลงลึกสุด −57%) · ลง Margin 10%/ไม้ เหลือ 387 ฿ (ลงลึกสุด −100%)</p>' + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
           }).catch(function (e) { out.innerHTML = '<p class="fine down">' + esc(e.message || String(e)) + "</p>"; }).then(function () { simBusy = false; });
         };
       });

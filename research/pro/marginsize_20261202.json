@@ -1,0 +1,250 @@
+{
+ "generated": "2026-12-02",
+ "coins": [
+  "BTCUSDT",
+  "ETHUSDT",
+  "BNBUSDT",
+  "SOLUSDT",
+  "XRPUSDT",
+  "DOGEUSDT",
+  "ADAUSDT",
+  "AVAXUSDT",
+  "LINKUSDT",
+  "DOTUSDT",
+  "TRXUSDT",
+  "LTCUSDT"
+ ],
+ "trades": 3144,
+ "stopPct": {
+  "p25": 4.84,
+  "median": 6.51,
+  "p75": 8.4
+ },
+ "periods": {
+  "2020-2022": {
+   "n": 1145,
+   "rows": [
+    {
+     "size": "margin 2%",
+     "end10k": 71094,
+     "cagr": 92.3,
+     "maxDD": 41.2,
+     "worstTradePct": 1.3,
+     "losingRun": 17,
+     "avgRiskPct": 1.11,
+     "ruin": false
+    },
+    {
+     "size": "margin 5%",
+     "end10k": 319394,
+     "cagr": 217.2,
+     "maxDD": 75.9,
+     "worstTradePct": 3.8,
+     "losingRun": 17,
+     "avgRiskPct": 2.76,
+     "ruin": false
+    },
+    {
+     "size": "margin 10%",
+     "end10k": 354881,
+     "cagr": 228.5,
+     "maxDD": 95.9,
+     "worstTradePct": 10.3,
+     "losingRun": 17,
+     "avgRiskPct": 5.53,
+     "ruin": false
+    },
+    {
+     "size": "margin 20%",
+     "end10k": 53,
+     "cagr": -82.6,
+     "maxDD": 100,
+     "worstTradePct": 81,
+     "losingRun": 17,
+     "avgRiskPct": 11.05,
+     "ruin": true
+    },
+    {
+     "size": "risk 0.25%",
+     "end10k": 17735,
+     "cagr": 21,
+     "maxDD": 10.4,
+     "worstTradePct": 0.3,
+     "losingRun": 17,
+     "avgRiskPct": 0.25,
+     "ruin": false
+    },
+    {
+     "size": "risk 0.5%",
+     "end10k": 29625,
+     "cagr": 43.6,
+     "maxDD": 19.9,
+     "worstTradePct": 0.5,
+     "losingRun": 17,
+     "avgRiskPct": 0.5,
+     "ruin": false
+    },
+    {
+     "size": "risk 1%",
+     "end10k": 70823,
+     "cagr": 92,
+     "maxDD": 36.7,
+     "worstTradePct": 1.1,
+     "losingRun": 17,
+     "avgRiskPct": 1,
+     "ruin": false
+    }
+   ]
+  },
+  "2023-2026": {
+   "n": 1999,
+   "rows": [
+    {
+     "size": "margin 2%",
+     "end10k": 16544,
+     "cagr": 14.4,
+     "maxDD": 55.9,
+     "worstTradePct": 1.3,
+     "losingRun": 45,
+     "avgRiskPct": 0.99,
+     "ruin": false
+    },
+    {
+     "size": "margin 5%",
+     "end10k": 4419,
+     "cagr": -19.6,
+     "maxDD": 90.4,
+     "worstTradePct": 3.9,
+     "losingRun": 45,
+     "avgRiskPct": 2.47,
+     "ruin": false
+    },
+    {
+     "size": "margin 10%",
+     "end10k": 11,
+     "cagr": -83.8,
+     "maxDD": 100,
+     "worstTradePct": 10.3,
+     "losingRun": 45,
+     "avgRiskPct": 4.93,
+     "ruin": true
+    },
+    {
+     "size": "margin 20%",
+     "end10k": 0,
+     "cagr": -100,
+     "maxDD": 100,
+     "worstTradePct": null,
+     "losingRun": 27,
+     "avgRiskPct": 9.86,
+     "ruin": true
+    },
+    {
+     "size": "risk 0.25%",
+     "end10k": 15761,
+     "cagr": 12.9,
+     "maxDD": 17.5,
+     "worstTradePct": 0.3,
+     "losingRun": 45,
+     "avgRiskPct": 0.25,
+     "ruin": false
+    },
+    {
+     "size": "risk 0.5%",
+     "end10k": 21939,
+     "cagr": 23.3,
+     "maxDD": 32.7,
+     "worstTradePct": 0.6,
+     "losingRun": 45,
+     "avgRiskPct": 0.5,
+     "ruin": false
+    },
+    {
+     "size": "risk 1%",
+     "end10k": 31311,
+     "cagr": 35.6,
+     "maxDD": 56.6,
+     "worstTradePct": 1.2,
+     "losingRun": 45,
+     "avgRiskPct": 1,
+     "ruin": false
+    }
+   ]
+  },
+  "2020-2026": {
+   "n": 3144,
+   "rows": [
+    {
+     "size": "margin 2%",
+     "end10k": 117584,
+     "cagr": 44.1,
+     "maxDD": 55.9,
+     "worstTradePct": 1.3,
+     "losingRun": 45,
+     "avgRiskPct": 1.03,
+     "ruin": false
+    },
+    {
+     "size": "margin 5%",
+     "end10k": 140953,
+     "cagr": 48,
+     "maxDD": 91,
+     "worstTradePct": 3.9,
+     "losingRun": 45,
+     "avgRiskPct": 2.57,
+     "ruin": false
+    },
+    {
+     "size": "margin 10%",
+     "end10k": 387,
+     "cagr": -38.2,
+     "maxDD": 100,
+     "worstTradePct": 10.3,
+     "losingRun": 45,
+     "avgRiskPct": 5.15,
+     "ruin": true
+    },
+    {
+     "size": "margin 20%",
+     "end10k": 0,
+     "cagr": -100,
+     "maxDD": 100,
+     "worstTradePct": null,
+     "losingRun": 27,
+     "avgRiskPct": 10.29,
+     "ruin": true
+    },
+    {
+     "size": "risk 0.25%",
+     "end10k": 27952,
+     "cagr": 16.5,
+     "maxDD": 17.5,
+     "worstTradePct": 0.3,
+     "losingRun": 45,
+     "avgRiskPct": 0.25,
+     "ruin": false
+    },
+    {
+     "size": "risk 0.5%",
+     "end10k": 64987,
+     "cagr": 32,
+     "maxDD": 32.7,
+     "worstTradePct": 0.6,
+     "losingRun": 45,
+     "avgRiskPct": 0.5,
+     "ruin": false
+    },
+    {
+     "size": "risk 1%",
+     "end10k": 221679,
+     "cagr": 58.3,
+     "maxDD": 56.6,
+     "worstTradePct": 1.2,
+     "losingRun": 45,
+     "avgRiskPct": 1,
+     "ruin": false
+    }
+   ]
+  }
+ }
+}

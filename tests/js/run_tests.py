@@ -220,8 +220,15 @@ def main():
     for dd, want in ((10, "0.1"), (20, "0.25"), (30, "0.45"), (50, "0.85")):
         rd = run(page, "dd" + str(dd), {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "ddSel": dd}, bg=False)
         check(rd["riskNow"] == want and "เสี่ยง " + want.rstrip("0") in rd["ddOut"].replace("0.10", "0.1"), f"portfolio may fall {dd}% -> risk {want}% per trade ({rd['ddOut']})")
+    check(any(x for x in r["joinShown"]), "a held card's join box stays on screen when the order can be placed (" + str(len(r["joinShown"])) + " boxes)")
+    check(".follow.hidden{display:none}" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(),
+          "a held card's join box hidden below Binance's minimum really leaves the screen (.follow sets display after .hidden)")
+    rr = run(page, "riskin", {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "riskIn": 2}, bg=False)
+    check(rr["riskNow"] == "2" and "เสี่ยง 2" in rr["ddOut"] and "เกินช่วงที่ทดสอบ" in rr["ddOut"], "capital page: risk per trade typed by the user (2%), with the test result beyond 1% (" + rr["ddOut"][:160] + ")")
+    rx = run(page, "riskmax", {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "riskIn": 50}, bg=False)
+    check(rx["riskNow"] == "5", "a typed risk above 5% is held at 5%")
     so = r["simOut"]
-    check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
+    check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ลง Margin 10% ของทุนทุกไม้" in so and "เหลือ 387 ฿" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
     check(re.search(r"SOL ?[+−][\d,]+ ฿ ?ROE [+−][\d.]+% · x\d+", r["smMain"]), "a held position shows its PNL in baht first, Binance-style")
     check(r["res"].count(" ฿ × x") > 0 and "ROE " in r["res"], "history: each trade shows margin x leverage x price move, so the baht needs no calculation")
     check(re.search(r"ลงเงิน [\d,]+ ฿ × x\d+", rd["ddOut"]) and "โดนSL−" in rd["ddOut"].replace(" ", "") and "วิ่ง 3R" in rd["ddOut"] and "ROE" in rd["ddOut"], "capital page: one trade at the setting in baht: margin x leverage, SL loss, 2R/3R win (" + rd["ddOut"][:120] + ")")
@@ -323,6 +330,7 @@ def main():
     check("VALID SIGNAL" in r["smMain"] and "BELOW EXCHANGE MINIMUM" in r["smMain"] and "ใบสั่ง: NO TRADE" in r["smMain"] and "TRADEABLE" not in r["smMain"],
           "37 THB: the ETH signal stays visible as VALID SIGNAL, marked BELOW EXCHANGE MINIMUM, never as tradeable")
     check("NO TRADE: ทุนไม่พอ" in r["smMain"], "37 THB: the system's SOL position offers no order either (NO TRADE)")
+    check(all(x == "" for x in r["joinShown"]), "37 THB: a held card's join box below Binance's minimum is not on screen (no 'NO TRADE · BELOW EXCHANGE MINIMUM … —' clutter)")
     check("ระบบจำลองกำลังถือสถานะ 1" in r["smMain"] and "ผลงานระบบ 30 วัน" in r["smMain"] and "เช็กล่าสุด" in r["smMain"],
           "the system's open position, its 30-day record and the status line are shown")
     check("NaN" not in r["smMain"] and "undefined" not in r["smMain"], "37 THB: no NaN/undefined")
