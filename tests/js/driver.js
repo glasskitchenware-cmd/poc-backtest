@@ -61,6 +61,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("#smMain details[data-draw]"), function (d) { d.open = true; });
   }, cfg.openDetails);
   // Routine: tick the first daily item, back up through the share sheet, then try to restore from a wrong text.
+  if (cfg.sim) setTimeout(function () { var b = document.querySelector('#simPeriods [data-months="' + cfg.sim + '"]'); if (b) b.click(); }, cfg.simAt || 9000);
   if (cfg.routine) setTimeout(function () {
     var t = document.querySelector('[data-rt="day:0"]');
     if (t) { t.checked = true; t.dispatchEvent(new Event("change")); }
@@ -84,7 +85,7 @@
       badge: text("liveBadge"), badgeCls: (document.getElementById("liveBadge") || {}).className || "",
       acts: Array.prototype.map.call(document.querySelectorAll("#smMain .act"), function (el) { return el.className; }),
       sheets: Array.prototype.map.call(document.querySelectorAll("#smMain .sm-sheet"), function (el) { return el.className; }),
-      home: (document.querySelector('#smMain [data-pane="home"]') || {}).textContent || "", res: (document.querySelector('#smMain [data-pane="res"]') || {}).textContent || "", sig: (document.querySelector('#smMain [data-pane="sig"]') || {}).textContent || "", note: text("smNote"), pfClosed: text("pfClosed"),
+      home: (document.querySelector('#smMain [data-pane="home"]') || {}).textContent || "", res: (document.querySelector('#smMain [data-pane="res"]') || {}).textContent || "", sig: (document.querySelector('#smMain [data-pane="sig"]') || {}).textContent || "", note: text("smNote"), simOut: text("simOut"), pfClosed: text("pfClosed"),
       homeRows: Array.prototype.filter.call(document.querySelectorAll("#smMain [data-mini]"), function (el) { return !el.classList.contains("hidden"); }).map(function (el) { return el.textContent; }),
       navPanes: Array.prototype.map.call(document.querySelectorAll("#smNav [data-pane]"), function (b) { return b.getAttribute("data-pane"); }),
       paneOn: document.getElementById("simpleView").getAttribute("data-on"), more: text("smMoreDyn"), mmOut: text("mmOut"), forwardStore: localStorage.getItem("forward.v1") });

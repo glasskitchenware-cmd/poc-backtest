@@ -214,6 +214,13 @@ def main():
     pk = r["packet"]
     check(pk["note"] != "" and [s["kind"] for s in pk["signals"]] == ["EXIT", "BLOCKED"], "drawdown stop: new entries paused (the ETH signal notifies as BLOCKED, no order), the exit still goes out")
 
+    # Capital page: "if I had traded it" replays the formula from 3 months ago at the capital and risk set, with and
+    # without adding a unit at +2R; a held position shows where to add.
+    r = run(page, "sim", {"storage": h4, "capital": 100_000, "trendForce": {"SOLUSDT": "HOLD_LONG"}, "clickTf": "4h", "waitMs": 15000, "justClosed": 14_400_000, "sim": 3}, bg=False, virtual_ms=60000)
+    so = r["simOut"]
+    check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
+    check("เพิ่มไม้ที่ " in r["smMain"] and "(+2R)" in r["smMain"] and "SL เดิม" in r["smMain"], "a held position shows its add-on level at +2R, same SL")
+
     # The same loss saved from the old Squeeze rule (no Trend exit rule): kept and shown apart, never deleted, and it
     # does not stop the current formula's entries.
     oldl = json.loads(json.dumps(loss)); del oldl["trades"][0]["exit_rule"]; oldl["trades"][0]["hold_hours"] = 48

@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.0";
+  var APP_VERSION = "9.1";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1140,6 +1140,44 @@
   // How much the tests let us trust the rule, test by test (pass / warn / fail), and how often a year ended in profit.
   // Every number comes from research/pro and research/pro/robust.js; nothing here is a forecast for one trade.
   // The system's last 30 days on the selected coins against the test's normal range (set by the main screen).
+  // "If I had traded it": the formula replayed on the selected coins from a start date, at the capital and risk set now,
+  // compounding, costs included; with and without adding a unit at +2R (research/pro/pyramid.js, same fill rule).
+  var Sim = (function () {
+    function addR(b, t) {
+      var D = Trend.DEFAULTS, level = t.entry + t.dir * 2 * t.risk;
+      for (var k = t.entry_index; k < t.exit_index; k++) {
+        var x = b[k];
+        if (t.dir > 0 ? x.high < level : x.low > level) continue;
+        var fill = (t.dir > 0 ? x.open >= level : x.open <= level) ? x.open : level, px = fill * (1 + t.dir * D.slippage), hours = (t.exit_time - x.time) / 3600000;
+        return (t.dir * (t.exit - px) - (2 * D.fee * px + D.slippage * px + D.funding * px * Math.max(0, hours) / 8)) / t.risk;
+      }
+      return 0;
+    }
+    function run(startMs, onStep) {
+      var coins = selectedCoins(), step = TF[TREND.tf].ms, all = [], errors = [];
+      return futuresApi("/fapi/v1/time").then(function (res) {
+        var end = Math.floor(res.serverTime / step) * step, from = Math.floor(startMs / step) * step - 1500 * step, queue = coins.slice(), done = 0;
+        function worker() {
+          var sym = queue.shift();
+          if (!sym) return Promise.resolve();
+          return fetchCandles(sym, from, end, function () {}, TREND.tf, true).then(function (bars) {
+            var lad = trendLadder(), out = Trend.run(bars, { live: true, tps: lad ? lad.tps : null });
+            out.trades.forEach(function (t) { if (t.entry_time >= startMs && signalled(t)) all.push({ exit_time: t.exit_time, r: t.r, add: addR(bars, t) }); });
+          }).catch(function (e) { errors.push(sym.replace("USDT", "")); }).then(function () { done++; if (onStep) onStep(done, coins.length); return worker(); });
+        }
+        return Promise.all([worker(), worker(), worker()]);
+      }).then(function () {
+        all.sort(function (a, b) { return a.exit_time - b.exit_time; });
+        var book = function (withAdd) {
+          var cap = readNumber("pfCapital", 10000), m = cap, peak = cap, dd = 0, risk = trendRiskPct() / 100;
+          all.forEach(function (t) { m += m * risk * (t.r + (withAdd ? t.add : 0)); peak = Math.max(peak, m); dd = Math.max(dd, 1 - m / peak); });
+          return { start: cap, end: m, dd: 100 * dd };
+        };
+        return { n: all.length, win: all.length ? 100 * all.filter(function (t) { return t.r > 0; }).length / all.length : 0, base: book(false), add: book(true), errors: errors, adds: all.filter(function (t) { return t.add; }).length };
+      });
+    }
+    return { run: run };
+  })();
   var RECENT = null;
   // NO TRADE for new entries while the system's own last 30 days are worse than anything the test ever had over the same
   // number of trades (the evidence no longer covers it); exits still go out.
@@ -1446,6 +1484,18 @@
         '<p class="fine live-why" data-why></p><p class="odds" data-odds></p><details class="fit"><summary data-fit>…</summary><ul class="fit-list" data-fitlist></ul></details>';
     }
     // One position the system holds: live move and R, its levels and exit, and whether to join it now. Chart on request.
+    // Adding to a winner (research/pro/pyramid.js, add2: passed 2023-26, 25 unseen coins and spot 2017-19): one more unit
+    // the size of the first, once the trade reaches +2R, same SL as the first, out with the trade. Within +2.2R only.
+    function addBox(it, r, k) {
+      var pos = r.position || {}, lvl = it.entry + it.dir * 2 * k, nowR = it.dir * (it.now - it.entry) / k, coin = it.symbol.replace("USDT", "");
+      var reached = nowR >= 2 || (pos.best !== undefined && it.dir * (pos.best - it.entry) >= 2 * k), live = reached && nowR >= 2 && nowR <= 2.2;
+      var p = live ? it.now : lvl, qty = money() / fx * trendRiskPct() / 100 / k, dist = Math.abs(p - it.stop);
+      var lev = Math.max(1, Math.min(20, Math.floor(1 / (1.5 * dist / p + FUT.mmrSafe)))), margin = qty * p / lev * fx, loss = qty * dist * fx;
+      if (reached && !live) return '<p class="add-line muted">เลยจุดเพิ่มไม้แล้ว (+2R ที่ ' + price(lvl) + ")</p>";
+      if (!live) return '<p class="add-line">เพิ่มไม้ที่ <b>' + price(lvl) + "</b> (+2R) · ขนาด " + qtyTxt(qty) + " " + coin + " · SL เดิม</p>";
+      return '<div class="callout ok sm add-now">' + ic("check") + "<span><b>เพิ่มไม้ได้ตอนนี้</b> · " + (it.dir > 0 ? "LONG" : "SHORT") + " " + qtyTxt(qty) + " " + coin + " ≈ " + price(p) +
+        " · SL เดิม " + price(it.stop) + " · ลงเงิน " + fmt(margin, 0) + " ฿ (x" + lev + ") · ถ้าโดน SL −" + fmt(loss, 0) + " ฿</span></div>";
+    }
     function holdCard(it, r, i) {
       var long = it.dir > 0, coin = it.symbol.replace("USDT", ""), mv = it.dir * (it.now - it.entry) / it.entry * 100, k = Math.abs(it.entry - it.stop), j = joinInfo(it, r);
       var tp = it.tpLevels.filter(function (t) { return !t.done; })[0], done = it.tpLevels.filter(function (t) { return t.done; }).length, hid = "smHoldCard" + i;
@@ -1467,7 +1517,7 @@
               "R" + (j.ev.avgRCI ? " (ช่วง 95% " + fmt(j.ev.avgRCI[0], 2, true) + " ถึง " + fmt(j.ev.avgRCI[1], 2, true) + ")" : "") + "</small>" : "") +
             (j.ok ? "" : '<small class="yel">' + esc(j.html) + "</small>") + "</div></div>"
           : '<div class="follow no join-no">' + ic("minus") + "<div><b>ถ้ายังไม่ได้เข้า</b> <span data-jno>" + j.html + "</span></div></div>") +
-        moodLine(r.symbol, it.dir) +
+        addBox(it, r, k) + moodLine(r.symbol, it.dir) +
         '<details class="more-chart" data-draw="hold:' + i + '"><summary>กราฟ</summary><div id="smHold' + i + '" class="sm-chart" style="height:220px;margin-top:6px"></div></details></div>';
     }
     // What this trade can cost, from the test: how often a trade like it lost, the baht at the SL, the longest losing run
@@ -2313,6 +2363,24 @@
       $("mmUse").onclick = function () { var pot = parseFloat($("mmPot").value); if (!(pot > 0)) return; mmSave(); $("smCap").value = pot; $("smCap").dispatchEvent(new Event("change")); mmPaint(); };
       $("smCap").addEventListener("change", mmPaint);
       mmRefresh = mmPaint; mmPaint();
+      var simBusy = false;
+      Array.prototype.forEach.call(document.querySelectorAll("#simPeriods [data-months]"), function (b) {
+        b.onclick = function () {
+          if (simBusy) return;
+          simBusy = true;
+          Array.prototype.forEach.call(document.querySelectorAll("#simPeriods [data-months]"), function (x) { x.classList.toggle("on", x === b); });
+          var mo = +b.getAttribute("data-months"), start = Date.now() - mo * 30.44 * 86400000, out = $("simOut");
+          out.innerHTML = '<p class="fine">กำลังคำนวณ…</p>';
+          Sim.run(start, function (d, n) { out.innerHTML = '<p class="fine">กำลังคำนวณ ' + d + "/" + n + " เหรียญ…</p>"; }).then(function (x) {
+            var line = function (name, b) {
+              var pct = (b.end / b.start - 1) * 100;
+              return '<div class="sim-row"><span>' + name + '</span><b class="' + tone(pct) + '">' + fmt(b.end, 0) + ' ฿</b><small><span class="' + tone(pct) + '">' + fmt(pct, 1, true) + "%</span> · ลงลึกสุด −" + fmt(b.dd, 0) + "%</small></div>";
+            };
+            out.innerHTML = '<p class="fine">ทุน ' + fmt(money(), 0) + " ฿ · เสี่ยง " + trendRiskPct() + "%/ไม้ · " + x.n + " ไม้ · ชนะ " + fmt(x.win, 0) + "%</p>" +
+              line("ตามสัญญาณ", x.base) + line("+ เพิ่มไม้ที่ +2R", x.add) + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
+          }).catch(function (e) { out.innerHTML = '<p class="fine down">' + esc(e.message || String(e)) + "</p>"; }).then(function () { simBusy = false; });
+        };
+      });
       $("smAlerts").onclick = function () { show(false); var b = document.querySelector('[data-tab="guideTab"]'); if (b) b.click(); };
       $("smFull").onclick = function () { show(false); };
       try { var saved = localStorage.getItem("smPane"); if (saved && saved !== "chart" && document.querySelector('#smNav [data-pane="' + saved + '"]')) setPane(saved); } catch (e) { /* optional */ }

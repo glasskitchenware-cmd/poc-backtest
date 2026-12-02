@@ -187,6 +187,10 @@ body.simple #menuBtn,body.simple #liveBadge{display:none!important}
 .sz-big span{color:var(--muted);font-size:13px}.sz-big b{font-size:24px;letter-spacing:.2px}.sz-big small{color:var(--muted);font-size:12px;margin-left:6px}
 .hist-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}.hist-sum div{background:#181a20;border:1px solid var(--line);border-radius:10px;padding:10px}
 .hist-sum small{display:block;color:var(--muted);font-size:12px}.hist-sum b{font-size:18px}
+.seg{display:flex;gap:6px;margin:6px 0 8px}.seg button{flex:1;margin:0;padding:9px 0;min-height:40px;font-size:13px;background:#181a20;border:1px solid var(--line);color:var(--muted);border-radius:9px}
+.seg button.on{background:#2b2f36;color:var(--fg,#eaecef);border-color:#f0b90b}
+.sim-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.sim-row span{flex:1;color:var(--muted);font-size:13px}.sim-row b{font-size:18px}.sim-row small{width:100%;text-align:right;font-size:12px;color:var(--muted)}
+.add-line{font-size:13px;margin:8px 0 0}
 .lean-legal{text-align:center;margin:14px 0 0;opacity:.7}
 .card{background:var(--panel);border:1px solid transparent;border-radius:var(--r);padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.55}
 .card p{margin:6px 0 0}.card .fine,.fine{display:block;margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
@@ -305,13 +309,18 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
     <div class="pane-hd">ทุน</div>
     <div class="card set-card">
       <div class="sm-cap"><label for="smCap">ทุนเทรด <small>บาท</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
-      <label style="margin-top:10px">เสี่ยงต่อไม้
-        <select id="riskSel"><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="1">1%</option></select>
+      <label style="margin-top:10px">ยอมขาดทุนต่อไม้ (ถ้าโดน SL) <small>% ของทุน</small>
+        <select id="riskSel"><option value="0.1">0.1%</option><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select>
       </label>
       <button id="smAlerts" class="mini ghost" type="button" style="width:100%;margin-top:12px">ตั้งค่าแจ้งเตือน</button>
       <button id="smScan" class="hidden" type="button"></button><button id="smFull" class="hidden" type="button"></button>
     </div>
     <div class="hidden"><input id="mmTotal"><input id="mmPot"><div id="mmOut"></div><button id="mmUse" type="button"></button><div id="mmCard"></div></div>
+    <div class="card sim-card">
+      <div class="card-hd"><b>ถ้าเทรดจริง จะเหลือเท่าไหร่</b></div>
+      <div class="seg" id="simPeriods"><button type="button" data-months="3">3 เดือน</button><button type="button" data-months="6">6 เดือน</button><button type="button" data-months="12">1 ปี</button><button type="button" data-months="24">2 ปี</button></div>
+      <div id="simOut"><p class="fine">เลือกช่วงเวลา</p></div>
+    </div>
     <p class="fine lean-legal">ไม่ใช่คำแนะนำการลงทุน · แอปไม่ส่งคำสั่งซื้อขาย</p>
     <div id="smMoreDyn" class="hidden"></div>
   </div>
