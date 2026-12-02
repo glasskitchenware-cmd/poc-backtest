@@ -188,7 +188,7 @@
   function fmt(v, d, sign) {
     if (v === null || v === undefined || !isFinite(v)) return "—";
     var s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-    return (v < 0 ? "-" : sign ? "+" : "") + s;
+    return (v < 0 && /[1-9]/.test(s) ? "-" : sign ? "+" : "") + s;   // a value that rounds to zero is not shown as -0.00
   }
   // Colours everywhere: positive green, negative red, neutral (zero, middle, no direction) yellow.
   // Holdout status of a rule; every rule shows it, whether or not it was chosen.
@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.4";
+  var APP_VERSION = "9.5";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1542,9 +1542,15 @@
     function historyHtml(F) {
       var baht = function (r) { return r * money() * trendRiskPct() / 100; };
       var why = { exit: "ปิดตามสัญญาณ", stop: "SL", stop_gap: "SL", end: "" };
+      // How the baht came about, futures-style: margin x leverage x the price move (net of costs) = the result.
+      var calc = function (t) {
+        if (!(t.entry > 0 && t.risk > 0)) return "";
+        var lev = Math.max(1, Math.min(Math.max(5, Math.min(50, readNumber("alertLev", 10))), Math.floor(1 / (1.5 * t.risk / t.entry + FUT.mmrSafe)))), size = baht(1) * t.entry / t.risk;
+        return '<small class="hist-calc">ลง ' + fmt(size / lev, 0) + " ฿ × x" + lev + " × ราคา " + fmt(t.r * t.risk / t.entry * 100, 2, true) + "%</small>";
+      };
       var rows = F.closed.slice().reverse().map(function (t) {
         return '<div class="perf-row">' + sidePill(t.dir) + " <b>" + t.symbol.replace("USDT", "") + "</b> <small>" + thai(t.entry_time).slice(0, 5) + " → " + thai(t.exit_time).slice(0, 5) +
-          (why[t.reason] ? " · " + why[t.reason] : "") + '</small><b class="r ' + tone(t.r) + '">' + fmt(baht(t.r), 0, true) + " ฿</b></div>";
+          (why[t.reason] ? " · " + why[t.reason] : "") + calc(t) + '</small><b class="r ' + tone(t.r) + '">' + fmt(baht(t.r), 0, true) + " ฿</b></div>";
       }).join("");
       return '<div class="card hist-card"><div class="hist-sum"><div><small>ไม้ที่ปิด</small><b>' + F.n + "</b></div><div><small>ชนะ</small><b>" + (F.n ? fmt(F.win, 0) + "%" : "—") +
         '</b></div><div><small>รวม</small><b class="' + (F.n ? tone(F.sumR) : "muted") + '">' + (F.n ? fmt(baht(F.sumR), 0, true) + " ฿" : "—") + "</b></div></div>" +
@@ -2397,7 +2403,8 @@
         for (var i = 1; i < pts.length; i++) if (risk <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (risk - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); }
         return pts[pts.length - 1][1];
       };
-      var ddPaint = function () { $("ddOut").textContent = "= เสี่ยง " + fmt(trendRiskPct(), 2) + "% ต่อไม้ · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(trendRiskPct()), 0) + "%"; };
+      var ddPaint = function () { $("ddOut").textContent = "= เสี่ยง " + fmt(trendRiskPct(), 2) + "% ต่อไม้ · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(trendRiskPct()), 0) + "%\nไม้ละ: โดน SL −" + fmt(money() * trendRiskPct() / 100, 0) +
+        " ฿ · ไม้ที่วิ่ง 3R +" + fmt(3 * money() * trendRiskPct() / 100, 0) + " ฿"; };
       var ddStored = null;
       try { ddStored = localStorage.getItem("ddLimit"); } catch (e) { /* optional */ }
       $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); var o = [10, 15, 20, 30, 40, 50, 60].filter(function (x) { return x >= d - 0.5; }); return o.length ? o[0] : 60; })();
@@ -2628,7 +2635,7 @@
         r: res.pos.dir * (last.close - res.pos.entry) / res.pos.risk }] : []),
       // The forward test: every trade the app signals from FORWARD_FROM on (new data nobody has looked at).
       forward: res.trades.filter(function (t) { return t.entry_time >= FORWARD_FROM && signalled(t); }).map(function (t) {
-        return { symbol: symbol, dir: t.dir, entry_time: t.entry_time, exit_time: t.exit_time, r: t.r, reason: t.reason };
+        return { symbol: symbol, dir: t.dir, entry_time: t.entry_time, exit_time: t.exit_time, r: t.r, reason: t.reason, entry: t.entry, risk: t.risk };
       }),
       forwardOpen: res.pos && res.pos.entry_time >= FORWARD_FROM && signalled(res.pos) ? { symbol: symbol, dir: res.pos.dir, entry_time: res.pos.entry_time,
         r: res.pos.dir * (last.close - res.pos.entry) / res.pos.risk } : null };

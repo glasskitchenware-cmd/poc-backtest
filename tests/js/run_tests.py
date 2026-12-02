@@ -223,6 +223,8 @@ def main():
     so = r["simOut"]
     check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
     check(re.search(r"SOL ?[+−][\d,]+ ฿ ?[+−][\d.]+% · [+−][\d.]+R", r["smMain"]), "a held position shows its PNL in baht first, Binance-style")
+    check(r["res"].count(" ฿ × x") > 0, "history: each trade shows margin x leverage x price move, so the baht needs no calculation")
+    check("ไม้ละ: โดน SL −" in rd["ddOut"] and "ไม้ที่วิ่ง 3R +" in rd["ddOut"], "capital page: the baht lost at SL and won at 3R per trade, for the setting chosen")
     check("เพิ่มไม้ที่ " in r["smMain"] and "(+2R)" in r["smMain"] and "SL เดิม" in r["smMain"], "a held position shows its add-on level at +2R, same SL")
 
     # The same loss saved from the old Squeeze rule (no Trend exit rule): kept and shown apart, never deleted, and it
