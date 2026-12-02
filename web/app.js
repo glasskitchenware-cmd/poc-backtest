@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.3";
+  var APP_VERSION = "9.4";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1450,6 +1450,8 @@
       var cls = dir === 0 ? "x" : dir > 0 ? "l" : "s";
       return '<span class="side-pill ' + cls + (solid ? " solid" : "") + '">' + (prefix ? prefix + " " : "") + (dir === 0 ? "" : dir > 0 ? "LONG" : "SHORT") + "</span>";
     }
+    // Binance-style PNL: baht first, then % move and R small.
+    function bahtPnl(b, mv, r) { return (b >= 0 ? "+" : "−") + fmt(Math.abs(b), 0) + ' ฿ <small class="pnl-sub">' + fmt(mv, 2, true) + "% · " + fmt(r, 2, true) + "R</small>"; }
     function fact(k, v) { return "<div><small>" + k + "</small><b>" + v + "</b></div>"; }
     // The live cards of the main screen (new signals and the system's positions), by element id: what paintLive needs to
     // put each one under "follow now", "holding, too late to follow" or "ended", and to refresh its numbers.
@@ -1502,8 +1504,13 @@
       LC[hid] = { kind: "hold", sym: r.symbol, dir: it.dir, e: it.entry, k: k, sl: it.stop, tp: tp ? tp.price : null, tpDone: done > 0, joinOk: j.ok, order: j.order, noCap: !!(r.position.late && r.position.late.noCapital), lateOk: !!(j.ev && j.ev.n >= 30 && j.ev.avgRCI && j.ev.avgRCI[0] > 0),
         since: it.entryTime, p0: it.now, ord: 100 + i };
       var cap = money(), z = j.order ? sized(j.order) : null;
-      return '<div class="card hold ' + (long ? "l" : "s") + '" id="' + hid + '"><div class="card-hd">' + sidePill(it.dir) + ' <b class="sym">' + coin + '</b> <b class="big ' + tone(mv) + '" data-livepos="' + r.symbol +
-          '" data-e="' + it.entry + '" data-d="' + it.dir + '" data-k="' + k + '" data-big="1">' + fmt(mv, 2, true) + "% (" + fmt(it.dir * (it.now - it.entry) / k, 2, true) + "R)</b></div>" + liveHead(r.symbol, it.now) +
+      // PNL in baht for a position sized at this capital and risk (1R = capital x risk%): TP already sold counts at its price.
+      var base = cap * trendRiskPct() / 100, rz = 0, left = 1;
+      it.tpLevels.forEach(function (t) { if (t.done) { var f = t.frac || 0.5; rz += f * it.dir * (t.price - it.entry) / k; left -= f; } });
+      left = Math.max(0, left);
+      var pnl = base * (rz + left * it.dir * (it.now - it.entry) / k);
+      return '<div class="card hold ' + (long ? "l" : "s") + '" id="' + hid + '"><div class="card-hd">' + sidePill(it.dir) + ' <b class="sym">' + coin + '</b> <b class="big ' + tone(pnl) + '" data-livepos="' + r.symbol +
+          '" data-e="' + it.entry + '" data-d="' + it.dir + '" data-k="' + k + '" data-big="1" data-base="' + base + '" data-rz="' + rz + '" data-left="' + left + '">' + bahtPnl(pnl, mv, it.dir * (it.now - it.entry) / k) + "</b></div>" + liveHead(r.symbol, it.now) +
         '<div class="facts">' + fact("ระบบเข้า " + thai(it.entryTime).slice(0, 5) + " " + thai(it.entryTime).slice(9, 14), price(it.entry)) +
           fact("Stop Loss", '<span class="down">' + price(it.stop) + '</span><small data-dsl></small>') +
           (tp ? fact(tp.label + (done ? " (TP" + done + " ขายแล้ว)" : ""), '<span class="up">' + price(tp.price) + '</span><small data-dtp></small>')
@@ -2121,7 +2128,10 @@
         var v = px[el.getAttribute("data-livepos")], e = +el.getAttribute("data-e"), d = +el.getAttribute("data-d"), k = +el.getAttribute("data-k");
         if (!(v > 0)) return;
         var mv = d * (v - e) / e * 100;
-        if (el.getAttribute("data-big")) { el.textContent = fmt(mv, 2, true) + "% (" + fmt(d * (v - e) / k, 2, true) + "R)"; el.className = "big " + tone(Math.round(mv * 100) / 100); }
+        if (el.getAttribute("data-big")) {
+          var bp = +el.getAttribute("data-base") * (+el.getAttribute("data-rz") + +el.getAttribute("data-left") * d * (v - e) / k);
+          el.innerHTML = bahtPnl(bp, mv, d * (v - e) / k); el.className = "big " + tone(Math.round(bp));
+        }
         else { el.textContent = " · " + fmt(mv, 2, true) + "% · " + fmt(d * (v - e) / k, 2, true) + "R"; el.className = mv >= 0 ? "up" : "down"; }
       });
       placeCards();
@@ -2200,7 +2210,12 @@
         if (st.g === "ended") {
           c.ended = true;
           var big = el.querySelector("[data-livepos]");
-          if (big) { big.removeAttribute("data-livepos"); big.textContent = "แตะ SL ≈ −1.00R"; big.className = "big down"; }
+          if (big) {
+            var b0 = +big.getAttribute("data-base"), rz0 = +big.getAttribute("data-rz") || 0, lf0 = big.hasAttribute("data-left") ? +big.getAttribute("data-left") : 1;
+            big.removeAttribute("data-livepos");
+            big.innerHTML = b0 > 0 ? bahtPnl(b0 * (rz0 - lf0), NaN, rz0 - lf0).replace(/<small[^>]*>.*<\/small>/, '<small class="pnl-sub">แตะ SL</small>') : "แตะ SL ≈ −1.00R";
+            big.className = "big " + (b0 > 0 ? tone(rz0 - lf0) : "down");
+          }
         }
         cnt[st.g]++;
         if (c.at !== st.g) { c.at = st.g; moved = true; }
@@ -2260,7 +2275,9 @@
         if (c.tp) set("[data-dtp]", "อีก " + pc(c.tp));
         if (st.g !== "ended" && c.order && zz && zz.blocked) {
           ["[data-q]", "[data-m]", "[data-rk]"].forEach(function (sel) { set(sel, "—"); }); set("[data-rb]", "NO TRADE"); set("[data-rb2]", "NO TRADE");
+          if (c.kind === "hold") { var jo = el.querySelector(".join-order"); if (jo) jo.classList.add("hidden"); }
         } else if (st.g !== "ended" && c.order) {
+          if (c.kind === "hold") { var jo2 = el.querySelector(".join-order"); if (jo2) jo2.classList.remove("hidden"); }
           var z = zz, cap = money();
           set("[data-q]", qtyTxt(z.qty)); set("[data-m]", fmt(z.marginB, 0)); set("[data-rk]", fmt(z.lossB / cap * 100, 2) + "%"); set("[data-rb]", "≈ " + fmt(z.lossB, 0) + " บาท");
           set("[data-rb2]", "−" + fmt(z.lossB, 0) + " ฿");
@@ -2620,7 +2637,7 @@
       var p = res.pos;
       out.position = { dir: p.dir, entry: p.entry, stop: p.stop, risk: p.risk, entry_time: p.entry_time, dp: dp, left: p.left, fills: p.fills,
         exitLevel: p.dir > 0 ? L.next.exitLong : L.next.exitShort, r: p.dir * (last.close - p.entry) / p.risk,
-        tpLevels: (lad ? lad.tps : []).map(function (t, k) { return { price: p.entry + p.dir * t.r * p.risk, label: "TP" + (k + 1), done: k < p.fills.length }; }) };
+        tpLevels: (lad ? lad.tps : []).map(function (t, k) { return { price: p.entry + p.dir * t.r * p.risk, label: "TP" + (k + 1), frac: t.frac, done: k < p.fills.length }; }) };
       if (res.pend && res.pend.exit) {
         out.exit = Object.assign({}, out.position, { candle: candle, expires: candle + tfMs, close: last.close,
           level: p.dir > 0 ? L.tested.exitLong : L.tested.exitShort });

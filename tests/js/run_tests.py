@@ -222,6 +222,7 @@ def main():
         check(rd["riskNow"] == want and "เสี่ยง " + want.rstrip("0") in rd["ddOut"].replace("0.10", "0.1"), f"portfolio may fall {dd}% -> risk {want}% per trade ({rd['ddOut']})")
     so = r["simOut"]
     check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
+    check(re.search(r"SOL ?[+−][\d,]+ ฿ ?[+−][\d.]+% · [+−][\d.]+R", r["smMain"]), "a held position shows its PNL in baht first, Binance-style")
     check("เพิ่มไม้ที่ " in r["smMain"] and "(+2R)" in r["smMain"] and "SL เดิม" in r["smMain"], "a held position shows its add-on level at +2R, same SL")
 
     # The same loss saved from the old Squeeze rule (no Trend exit rule): kept and shown apart, never deleted, and it
@@ -351,7 +352,7 @@ def main():
     check(r["holds"] == ["card hold l st-ended"] and "จบสัญญาณ · แตะ SL" in ended and re.search(r"ราคาแตะ SL [\d,.]+ ในแท่ง 4 ชม\. นี้ \(ไปถึง [\d,.]+\)", ended),
           "live: the forming 4-hour bar touched the system's SL -> the BTC card moves under ended, with the price reached")
     note = r["note"]
-    check("แตะ SL ≈ −1.00R" in ended and "LONG BTC แตะ SL แล้ว · จบสัญญาณ" in note and "ถือ 1 ไม้ต่อ" not in note,
+    check(re.search(r"−[\d,]+ ฿ ?แตะ SL", ended) and "LONG BTC แตะ SL แล้ว · จบสัญญาณ" in note and "ถือ 1 ไม้ต่อ" not in note,
           "the ended card shows its result, and the system's note no longer says it holds BTC")
     fwd = {"BTCUSDT|1793232000000": {"symbol": "BTCUSDT", "dir": 1, "entry_time": 1793232000000, "exit_time": 1793404800000, "r": 2.5, "reason": "exit"},
            "ETHUSDT|1793250000000": {"symbol": "ETHUSDT", "dir": -1, "entry_time": 1793250000000, "exit_time": 1793300000000, "r": -1.04, "reason": "stop"},

@@ -10,8 +10,8 @@ android {
         applicationId 'th.paperbot.backtest'
         minSdk 24
         targetSdk 34
-        versionCode 63
-        versionName '9.3'
+        versionCode 64
+        versionName '9.4'
     }
 
     signingConfigs {
