@@ -180,6 +180,14 @@ a{color:var(--accent)}
 *{scrollbar-width:thin;scrollbar-color:#3a414b transparent}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 #smMain{font-variant-numeric:tabular-nums}
+body.simple #menuBtn,body.simple #liveBadge{display:none!important}
+#smMain .odds,#smMain .live-why,#smMain details.fit,#smMain .card-more,#smMain .more-chart,#smMain .act .card-hd .chip,#smMain .act>.fine,#smMain .callout.warn.sm,
+#smMain [data-ex],#smMain .hold .mood,#smMain .act .mood,#smMain .join-order small,#smMain #secEnded>.sec-hd,#smMain .nw-ev,#smMain .nw-sec,#smMain #secWatch,#smMain #smWatch,#smMain .ended-list,#smMain .hold .fine,#smMain .hold details,#smMain .sec-hd small,#smMain .pane-hd~.fine{display:none!important}
+.sz-big{display:flex;justify-content:space-between;align-items:baseline;background:#0f1d16;border:1px solid #1f4d36;border-radius:12px;padding:12px 14px;margin:10px 0 2px}
+.sz-big span{color:var(--muted);font-size:13px}.sz-big b{font-size:24px;letter-spacing:.2px}.sz-big small{color:var(--muted);font-size:12px;margin-left:6px}
+.hist-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}.hist-sum div{background:#181a20;border:1px solid var(--line);border-radius:10px;padding:10px}
+.hist-sum small{display:block;color:var(--muted);font-size:12px}.hist-sum b{font-size:18px}
+.lean-legal{text-align:center;margin:14px 0 0;opacity:.7}
 .card{background:var(--panel);border:1px solid transparent;border-radius:var(--r);padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.55}
 .card p{margin:6px 0 0}.card .fine,.fine{display:block;margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .card-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card-hd>b:first-child,.card-hd .sym{font-size:16px;font-weight:700}.card-hd small{color:var(--muted);font-size:12.5px}
@@ -290,30 +298,25 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 <div id="liveBadge" class="live-badge hidden" aria-live="off"></div>
 <main>
 <div class="topbar"><div class="brand"><i>P</i>POC Signal</div><button id="menuBtn" type="button" class="mini ghost" style="margin:0">☰ เมนู</button></div>
-<div id="simpleView" data-on="home">
+<div id="simpleView" data-on="sig">
   <div id="smMain"></div>
   <div class="sm-pane" data-pane="chart" id="paneChart"></div>
   <div class="sm-pane" data-pane="more" id="paneMore">
-    <div class="pane-hd">เพิ่มเติม</div>
+    <div class="pane-hd">ทุน</div>
     <div class="card set-card">
-      <div class="sm-cap"><label for="smCap">ทุนใน Binance Futures <small>บาท · กรอกเอง ไม่ได้ตรวจจากบัญชี</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
-      <button id="smScan" class="mini ghost" type="button" style="width:100%;margin-top:10px">เช็กสัญญาณอีกครั้ง</button>
-      <button id="smAlerts" class="mini ghost" type="button" style="width:100%;margin-top:8px">ตั้งค่าแจ้งเตือน · แบตเตอรี่ · ความเสี่ยงต่อไม้</button>
-      <button id="smFull" class="mini ghost" type="button" style="width:100%;margin-top:8px">เมนูเต็ม (พอร์ต · Paper · Backtest เอง)</button>
-      <p class="fine" style="margin:10px 0 0">วิดเจ็ตหน้าจอโฮม: กดค้างที่หน้าจอโฮม → วิดเจ็ต → POC Signal · แสดงสัญญาณล่าสุด สถานะการเช็ก และเวลาแท่ง 4 ชม. ถัดไป อัปเดตเองทุกครั้งที่แอปเช็ก</p>
+      <div class="sm-cap"><label for="smCap">ทุนเทรด <small>บาท</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
+      <label style="margin-top:10px">เสี่ยงต่อไม้
+        <select id="riskSel"><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="1">1%</option></select>
+      </label>
+      <button id="smAlerts" class="mini ghost" type="button" style="width:100%;margin-top:12px">ตั้งค่าแจ้งเตือน</button>
+      <button id="smScan" class="hidden" type="button"></button><button id="smFull" class="hidden" type="button"></button>
     </div>
-    <div class="card mm-card" id="mmCard">
-      <div class="card-hd"><b>แผนแยกกระเป๋า (จากคอร์ส)</b></div>
-      <p class="fine">เงินทั้งหมดไม่ได้เอามาเทรด · เอาเฉพาะส่วนที่ยอมเสียได้ลงสนาม ที่เหลือเก็บสำรองไว้แก้เกม · กำไรเท่าเงินที่ลงเมื่อไร ถอนต้นออก แล้วใช้กำไรรับความเสี่ยงแทน</p>
-      <div class="sm-cap"><label for="mmTotal">เงินทั้งหมด <small>บาท</small></label><input id="mmTotal" type="number" inputmode="decimal" min="0"></div>
-      <div class="sm-cap"><label for="mmPot">ยอมเสียได้ (กระเป๋าเทรด) <small>บาท</small></label><input id="mmPot" type="number" inputmode="decimal" min="0"></div>
-      <div id="mmOut" class="mm-out"></div>
-      <button id="mmUse" class="mini ghost" type="button" style="width:100%;margin-top:8px">ใช้กระเป๋าเทรดเป็นทุนในแอป</button>
-    </div>
-    <div id="smMoreDyn"></div>
+    <div class="hidden"><input id="mmTotal"><input id="mmPot"><div id="mmOut"></div><button id="mmUse" type="button"></button><div id="mmCard"></div></div>
+    <p class="fine lean-legal">ไม่ใช่คำแนะนำการลงทุน · แอปไม่ส่งคำสั่งซื้อขาย</p>
+    <div id="smMoreDyn" class="hidden"></div>
   </div>
 </div>
-<nav class="tabs sm-nav" id="smNav" aria-label="เมนูหลัก"><button data-pane="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-pane="sig"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ<i class="nav-dot hidden" id="navSigDot"></i></button><button data-pane="chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-pane="res"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="5" width="3" height="12"/></svg>ผลทดสอบ</button><button data-pane="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>เพิ่มเติม</button></nav>
+<nav class="tabs sm-nav" id="smNav" aria-label="เมนูหลัก"><button data-pane="sig" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ<i class="nav-dot hidden" id="navSigDot"></i></button><button data-pane="res"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>ประวัติ</button><button data-pane="more"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>ทุน</button></nav>
 <div id="fullView" class="hidden">
 <nav class="tabs" id="mainTabs"><button data-tab="guideTab"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>หน้าแรก</button><button data-tab="signalTab" class="on"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>สัญญาณ</button><button data-tab="chartTab"><svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>กราฟ</button><button data-tab="portTab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M7 6V4h10v2"/></svg>พอร์ต</button></nav>
 
@@ -354,9 +357,6 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
         <select id="alertLev"><option value="5">5x</option><option value="10" selected>10x</option><option value="20">20x</option><option value="50">50x</option></select>
       </label>
     </div>
-    <label style="margin-top:8px">เสี่ยงต่อไม้ (ถ้าโดน SL เสียกี่ % ของทุน)
-      <select id="riskSel"><option value="0.25">0.25% · ระวังสุด</option><option value="0.5">0.5% · มาตรฐานเทรดเดอร์อาชีพ</option><option value="1">1% · เสี่ยงสูง ขาดทุนลึก</option></select>
-    </label>
     <label style="margin-top:8px">Take Profit (Trend 4H)
       <select id="tpModeSel"><option value="ladder">แบ่งขายตามแผนที่ทดสอบ</option><option value="none">ไม่ตั้ง TP · ถือตามเทรนด์จนแอปเด้งปิด</option></select>
     </label>

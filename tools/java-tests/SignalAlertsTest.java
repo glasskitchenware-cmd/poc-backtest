@@ -55,30 +55,22 @@ public class SignalAlertsTest {
         for (SignalAlerts.Note n : p.notes) ids.add(n.id());
         check(ids.size() == 12, "notification ids are distinct per coin");
         SignalAlerts.Note first = p.notes.get(0);
-        check(first.title.equals("🟢 เข้า LONG BTCUSDT · M15 · x10"), "title: green for LONG, enter + side + symbol + timeframe + leverage");
+        check(first.title.equals("🟢 LONG BTC x10"), "title: green for LONG, side + coin + leverage, nothing else");
         check(first.color() == 0xFF0ECB81, "LONG notification accent is green");
         JSONObject sw = item("ETHUSDT", "SHORT", "M15", candle).put("win_pct", "35");
         SignalAlerts.Note sn = SignalAlerts.plan(packet(15, candle, new JSONArray().put(sw)), now, key -> -1L).notes.get(0);
-        check(sn.title.equals("🔴 เข้า SHORT ETHUSDT · M15 · x10 · โอกาสกำไร 35%") && sn.color() == 0xFFF6465D, "SHORT: red, with the test win rate in the title");
-        check(SignalAlerts.barTitle(sn.title).equals("🔴 SHORT ETH · M15 · x10 · โอกาสกำไร 35%"), "coloured bar: side, coin, leverage and win chance without \"เข้า\"/USDT so it fits one line");
-        JSONObject nw = item("SOLUSDT", "LONG", "M15", candle).put("news", "ข่าวแรง USD: CPI m/m 19:30 น.").put("confidence", "ปานกลาง–สูง (ผ่าน 4/6 การทดสอบ) · ปีที่กำไร ≈81%")
-                .put("view", "ตลาดกลัว 38 · ข่าว SOL 24 ชม.: ดี 0 · ร้าย 2 → ข่าวสวนทางไม้นี้");
+        check(sn.title.equals("🔴 SHORT ETH x10") && sn.color() == 0xFFF6465D, "SHORT: red, no statistics in the title");
+        check(SignalAlerts.barTitle(sn.title).equals("🔴 SHORT ETH x10"), "coloured bar shows the same short title");
+        JSONObject nw = item("SOLUSDT", "LONG", "M15", candle).put("news", "ข่าวแรง USD: CPI m/m 19:30 น.").put("confidence", "ปานกลาง–สูง")
+                .put("view", "ตลาดกลัว 38");
         SignalAlerts.Note nn = SignalAlerts.plan(packet(15, candle, new JSONArray().put(nw)), now, key -> -1L).notes.get(0);
-        String[] nl = nn.body.split("\n");
-        check(nl[2].equals("📰 ตลาดกลัว 38 · ข่าว SOL 24 ชม.: ดี 0 · ร้าย 2 → ข่าวสวนทางไม้นี้"), "entry: the news read (market mood, the coin's headlines, their direction) under the warning");
-        check(nl[1].equals("⚠️ ข่าวแรง USD: CPI m/m 19:30 น.") && nn.body.contains("\nความมั่นใจของสูตร: ปานกลาง–สูง (ผ่าน 4/6 การทดสอบ) · ปีที่กำไร ≈81%"),
-                "entry: the news warning right under the order, and the strategy's confidence from the tests");
-        check(!SignalAlerts.plan(packet(15, candle, new JSONArray().put(item("SOLUSDT", "LONG", "M15", candle))), now, key -> -1L).notes.get(0).body.contains("⚠️"),
-                "no news line when there is no warning");
-        check(sn.body.contains("โอกาสกำไร 35% = สัดส่วนไม้แบบนี้ที่ปิดกำไรในช่วงทดสอบ"), "win rate explained as a test statistic, not a promise");
-        check(first.body.startsWith("เข้า 100.00 · SL 98.20 · TP 101.80 / 103.60 / 109.00 · x10 · โดน SL เสีย ≈ 25 ฿"), "first line (collapsed view) is the whole order");
-        JSONObject withPct = item("BTCUSDT", "LONG", "M15", candle).put("risk_pct", "0.25");
-        String fp = SignalAlerts.plan(packet(15, candle, new JSONArray().put(withPct)), now, key -> -1L).notes.get(0).body;
-        check(fp.startsWith("เข้า 100.00 · SL 98.20 · TP 101.80 / 103.60 / 109.00 · x10 · เสี่ยง 0.25% (≈ 25 ฿)"), "first line says leverage and risk % of the balance");
-        for (String must : new String[]{"UTC+7", "เข้า 100.00", "SL 98.20", "TP1 101.80 (1R)", "TP2 103.60 (2R)", "TP5 109.00 (5R)",
-                "Margin ≈ 5.00 USDT (≈ 165 ฿)", "ถ้าโดน SL เสีย ≈ 25 ฿", "Leverage ≤10x (เพดานที่เลือก 20x)", "Liq ประมาณ 91.00", "squeeze3_ls", "ข้อมูลยืนยัน 2026",
-                "ไม่ใช่คำสั่งซื้อขาย", "ยกเลิกถ้ายังไม่เข้าภายใน"}) {
-            check(first.body.contains(must), "body contains: " + must);
+        check(!nn.body.contains("ข่าว") && !nn.body.contains("ความมั่นใจ") && !nn.body.contains("ตลาดกลัว"), "entry: no news, mood or confidence text, only the order");
+        String[] fl = first.body.split("\n");
+        check(fl[0].equals("เข้า 100.00 · SL 98.20 · TP 101.80 / 103.60 / 109.00"), "first line (collapsed view): enter, SL, TP");
+        check(fl.length == 2 && fl[1].equals("ลงเงิน 165 ฿ · โดน SL −25 ฿ · เข้าภายใน " + SignalAlerts.bangkok(candle + 15 * 60_000L, "HH:mm") + " น."),
+                "second line: the money to put in, the loss at SL, enter by when (" + first.body + ")");
+        for (String never : new String[]{"squeeze3_ls", "momentum", "ข้อมูลยืนยัน", "Liq", "โอกาสกำไร", "UTC+7"}) {
+            check(!first.body.contains(never) && !sn.body.contains(never), "body never spells: " + never);
         }
 
         // Dedup: once posted, the same coin/side/tf/candle is never posted again (retry, reconnect, reboot).
@@ -133,8 +125,8 @@ public class SignalAlertsTest {
         check(b.notes.size() == 1 && b.invalid == 5, "5 invalid items dropped, 1 valid kept");
         JSONObject noEvidence = item("LINKUSDT", "LONG", "M15", candle);
         noEvidence.remove("evidence");
-        check(SignalAlerts.plan(packet(15, candle, new JSONArray().put(noEvidence)), now, key -> -1L).notes.get(0).body.contains("ยังไม่มีข้อมูลยืนยัน"),
-            "missing evidence is shown as 'no confirming data', never as a number");
+        check(SignalAlerts.plan(packet(15, candle, new JSONArray().put(noEvidence)), now, key -> -1L).notes.size() == 1,
+            "missing evidence does not drop the order");
         check(SignalAlerts.plan(packet(15, candle, new JSONArray()), now, key -> -1L).ok, "no signals is a normal, successful scan");
 
         // H4 Trend: entries carry no take profit, only the exit rule; exits are their own notification stream.
@@ -142,15 +134,15 @@ public class SignalAlertsTest {
         JSONObject trend = item("BTCUSDT", "LONG", "H4", c4).put("strategy", "donchian4h").put("tp1", "").put("tp2", "").put("tp5", "")
             .put("exit_rule", "ไม่มี TP ตายตัว: ปิดเมื่อแท่ง 4 ชม. ปิดต่ำกว่าจุดต่ำสุด 10 แท่ง");
         SignalAlerts.Plan t4 = SignalAlerts.plan(packet(240, c4, new JSONArray().put(trend)), n4, key -> -1L);
-        check(t4.ok && t4.notes.size() == 1 && t4.notes.get(0).title.startsWith("🟢 เข้า LONG BTCUSDT · H4"), "H4 entry without TP is notified, title says H4");
-        check(t4.notes.get(0).body.startsWith("เข้า 100.00 · SL 98.20 · ไม่มี TP (ออกตามสูตร) · x10"), "H4 without TP: the first line says so");
-        check(t4.notes.get(0).body.contains("ไม่มี TP ตายตัว") && !t4.notes.get(0).body.contains("TP5") && t4.notes.get(0).body.contains("SL 98.20"),
-            "H4 entry shows SL and the exit rule instead of TP levels");
+        check(t4.ok && t4.notes.size() == 1 && t4.notes.get(0).title.equals("🟢 LONG BTC x10"), "H4 entry without TP is notified");
+        String tb = t4.notes.get(0).body;
+        check(tb.startsWith("เข้า 100.00 · SL 98.20\n") && tb.endsWith("\nถือจนแอปแจ้งปิด") && !tb.contains("10 แท่ง") && !tb.contains("TP5"),
+            "H4 without TP: enter and SL, held until the app says close; the exit rule is not spelled (" + tb + ")");
         JSONObject laddered = new JSONObject(trend.toString()).put("tp1", "102.00").put("tp2", "104.00")
             .put("tp_plan", "TP แบ่งขาย: TP1 102.00 (+1R ขาย 1/3) · TP2 104.00 (+2R ขาย 1/3) · ที่เหลือถือจนแอปเด้งปิดไม้");
         String lb = SignalAlerts.plan(packet(240, c4, new JSONArray().put(laddered)), n4, key -> -1L).notes.get(0).body;
-        check(lb.contains("TP1 102.00 (+1R ขาย 1/3)") && lb.contains("ไม่มี TP ตายตัว"), "H4 entry with a scale-out plan shows the plan and the runner's exit");
-        check(lb.startsWith("เข้า 100.00 · SL 98.20 · TP1 102.00 · TP2 104.00"), "scale-out: TP1/TP2 on the first line");
+        check(lb.startsWith("เข้า 100.00 · SL 98.20 · TP1 102.00\n") && lb.endsWith("\nTP1 ขายบางส่วน · ที่เหลือถือจนแอปแจ้งปิด") && !lb.contains("+1R"),
+            "scale-out: TP1 on the first line, the rest held until the app says close (" + lb + ")");
         JSONObject neither = new JSONObject(trend.toString()).put("exit_rule", "");
         check(SignalAlerts.plan(packet(240, c4, new JSONArray().put(neither)), n4, key -> -1L).invalid == 1, "entry with neither TP nor exit rule is dropped");
         check(SignalAlerts.plan(packet(240, c4, new JSONArray().put(trend)), c4 + 16 * 60_000L, key -> -1L).notes.isEmpty(), "H4 alert older than 15 minutes is refused");
@@ -162,11 +154,9 @@ public class SignalAlertsTest {
         SignalAlerts.Plan both = SignalAlerts.plan(packet(240, c4, new JSONArray().put(trend).put(exit)), n4, lookup4);
         check(both.notes.size() == 2 && !both.notes.get(0).key.equals(both.notes.get(1).key), "entry and exit of the same coin/side/candle are separate notifications");
         SignalAlerts.Note ex = both.notes.get(1);
-        check(ex.kind.equals("EXIT") && ex.title.equals("🟠 ปิดไม้ LONG BTCUSDT · H4") && ex.color() == 0xFFFF9800, "exit title says close + side + symbol + H4, orange");
-        check(ex.body.startsWith("ปิดด้วย Market ตอนนี้ (ถ้าถืออยู่) · ปิดแท่ง 66000.0 · ≈ +2.00R"), "exit first line says what to do");
-        for (String must : new String[]{"ที่เข้า 60000.0", "ปิด 66000.0 ต่ำกว่า 66100.0", "≈ +2.00R", "SL เดิม 57000.0", "Close → Market", "ถ้าไม่ได้ถือ", "ไม่ใช่คำสั่งซื้อขาย"}) {
-            check(ex.body.contains(must), "exit body contains: " + must);
-        }
+        check(ex.kind.equals("EXIT") && ex.title.equals("🟠 ปิด LONG BTC") && ex.color() == 0xFFFF9800, "exit title: close + side + coin, orange");
+        check(ex.body.equals("ปิด Market ตอนนี้ · ≈ +2.00R\nเข้าไว้ที่ 60000.0 (" + SignalAlerts.bangkok(c4 - 30 * h4, "dd/MM HH:mm") + ") · ไม่ได้ถือ ไม่ต้องทำอะไร"),
+            "exit: what to do now, and which trade (" + ex.body + ")");
         check(SignalAlerts.summaryText(both.notes).equals("BTC LONG · ปิด BTC LONG"), "group summary marks exits");
         for (SignalAlerts.Note x : both.notes) seen4.put(x.key, x.candle);
         check(SignalAlerts.plan(packet(240, c4, new JSONArray().put(exit)), n4 + 30_000L, lookup4).duplicates == 1, "exit on the same candle is not repeated");
@@ -182,30 +172,26 @@ public class SignalAlertsTest {
             .put("evidence", "สถิติไม้แบบนี้ (walk-forward 2023–2026): 174 ไม้").put("experimental", true);
         SignalAlerts.Plan bp = SignalAlerts.plan(packet(240, c4, new JSONArray().put(blocked).put(trend)), n4, key -> -1L);
         SignalAlerts.Note bn = bp.notes.get(0);
-        check(bp.notes.size() == 2 && bn.title.equals("ทุนไม่พอ · SHORT AVAXUSDT · H4") && bn.key.startsWith("sent:BLOCKED:") && bn.kind.equals("BLOCKED"),
-            "capital-blocked signal: own title and dedup key");
+        check(bp.notes.size() == 2 && bn.title.equals("⚪ SHORT AVAX · ไม่ต้องเข้า") && bn.key.startsWith("sent:BLOCKED:") && bn.kind.equals("BLOCKED"),
+            "blocked signal: own short title and dedup key");
         JSONObject paused = new JSONObject(blocked.toString()).put("symbol", "SOLUSDT").put("head", "สัญญาณถูกต้อง แต่ NO TRADE").put("reason", "ระบบเฝ้าระวัง: 50 ไม้ล่าสุดแย่กว่าที่ผลทดสอบเคยเจอ หยุดเข้าไม้ใหม่");
         SignalAlerts.Note pn = SignalAlerts.plan(packet(240, c4, new JSONArray().put(paused)), n4, key -> -1L).notes.get(0);
-        check(pn.title.equals("สัญญาณถูกต้อง แต่ NO TRADE · SHORT SOLUSDT · H4") && pn.body.contains("ระบบเฝ้าระวัง") && pn.kind.equals("BLOCKED"),
-            "paused signal: BLOCKED with the payload's own heading and reason");
+        check(pn.title.equals("⚪ SHORT SOL · ไม่ต้องเข้า") && pn.body.equals("NO TRADE · หยุดเข้าไม้ใหม่ชั่วคราว") && pn.kind.equals("BLOCKED"),
+            "paused signal: one short line");
 
         // Home-screen widget: entries first, then exits, then valid-but-blocked; at most three lines, NO SIGNAL when empty.
         java.util.List<String> wl = SignalAlerts.widgetLines(packet(240, c4, new JSONArray().put(blocked).put(trend)));
         check(wl.size() == 2 && (wl.get(0).startsWith("🔴 เข้า") || wl.get(0).startsWith("🟢 เข้า")), "widget: the entry comes first (" + wl + ")");
-        check(wl.get(wl.size() - 1).equals("⚪ SHORT AVAXUSDT".replace("USDT", "") + " · NO TRADE · ทุนไม่พอ"), "widget: a capital-blocked signal says NO TRADE · ทุนไม่พอ");
+        check(wl.get(wl.size() - 1).equals("⚪ SHORT AVAX · NO TRADE"), "widget: a blocked signal says NO TRADE");
         check(SignalAlerts.widgetLines(packet(240, c4, new JSONArray())).equals(java.util.Arrays.asList("NO SIGNAL · ไม่มีสัญญาณใหม่")), "widget: no signal says NO SIGNAL");
         check(SignalAlerts.widgetLines("{\"error\":\"timeout\"}").get(0).startsWith("เช็กไม่สำเร็จ: timeout"), "widget: a failed check says so");
         check(SignalAlerts.widgetLines("not json").get(0).equals("อ่านผลเช็กไม่ได้"), "widget: an unreadable packet never crashes");
         JSONArray many = new JSONArray();
         for (String c : new String[]{"BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT"}) many.put(new JSONObject(paused.toString()).put("symbol", c));
         java.util.List<String> wm = SignalAlerts.widgetLines(packet(240, c4, many));
-        check(wm.size() == 4 && wm.get(3).equals("+2 รายการ · แตะเพื่อดู") && wm.get(0).contains("ระบบเฝ้าระวัง"), "widget: five signals show three and '+2'");
+        check(wm.size() == 4 && wm.get(3).equals("+2 รายการ · แตะเพื่อดู") && wm.get(0).endsWith("NO TRADE"), "widget: five signals show three and '+2'");
         String foot = SignalAlerts.widgetFooter(packet(240, c4, new JSONArray()), c4 + 60_000L);
         check(foot.equals("เช็กล่าสุด " + SignalAlerts.bangkok(c4 + 60_000L, "HH:mm") + " · แท่งถัดไปปิด " + SignalAlerts.bangkok(c4 + 240 * 60_000L, "HH:mm") + " น."), "widget footer: last check and the next 4-hour close (" + foot + ")");
-        check(bn.body.startsWith("สัญญาณ SHORT ที่ 9.3041 · SL 10.0162 · TP1 7.1678 · NO TRADE ไม่มีใบสั่ง"), "blocked first line: the signal and that there is no order");
-        for (String must : new String[]{"สัญญาณ SHORT ที่ 9.3041", "SL 10.0162", "TP1 7.1678", "27% ของทุน", "≈ 3,950 ฿", "NO TRADE ไม่มีใบสั่ง"}) {
-            check(bn.body.contains(must), "blocked body contains: " + must);
-        }
         check(SignalAlerts.plan(packet(240, c4, new JSONArray().put(new JSONObject(blocked.toString()).put("reason", ""))), n4, key -> -1L).invalid == 1,
             "blocked without a reason is dropped");
 

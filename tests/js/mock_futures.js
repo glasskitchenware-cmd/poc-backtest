@@ -70,6 +70,12 @@
           "</channel></rss>");
       }
       if (cfg.newsDown && (u.host === "www.binance.com" || u.host === "nfs.faireconomy.media" || u.host === "api.alternative.me")) return reply(id, false, "HTTP 503 down");
+      // Google Translate: every line comes back as "ไทย: <line>" (cfg.newsDown: it fails too, the English stays).
+      if (u.host === "translate.googleapis.com") {
+        if (cfg.newsDown) return reply(id, false, "HTTP 503 down");
+        var q = p.get("q");
+        return reply(id, true, [[[q.split("\n").map(function (l) { return "ไทย: " + l; }).join("\n"), q]]]);
+      }
       if (u.host === "www.binance.com") return reply(id, true, { code: "000000", data: { catalogs: [{ catalogId: 161, catalogName: "Delisting",
         articles: [{ code: "abc123", title: "Binance Futures Will Delist XYZUSDT USDⓈ-M Perpetual Contract", releaseDate: Date.now() - 3600000 }] }] } });
       // Fear & Greed: today cfg.fng (default 38, "fear"), 47 a week ago.

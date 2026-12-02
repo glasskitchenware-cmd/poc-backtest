@@ -257,7 +257,7 @@ def main():
           "can follow now: one order card per signal (BTC LONG, ETH SHORT), the full sheet folded inside")
     check("เหลือเวลาเข้า 13:" in follow and re.search(r"\(ถึง \d\d:15 น\.\)", follow) and re.search(r"ตอนนี้ [\d,.]+ \([+-]0\.00% · [+-]0\.00R จากจุดเข้า\)", follow),
           "live: entry countdown and the price against the entry, every second")
-    check(r["navPanes"] == ["home", "sig", "chart", "res", "more"], "v8: a bottom bar with five panes (home, signals, chart, results, more)")
+    check(r["navPanes"] == ["sig", "res", "more"], "v9: a bottom bar with three pages (signals, history, capital)")
     hm = r["home"]
     check(len(r["homeRows"]) == 2 and all("VALID SIGNAL" in x and "TRADEABLE" in x for x in r["homeRows"]) and any("BTC" in x for x in r["homeRows"]) and any("ETH" in x for x in r["homeRows"]),
           "home: one row per valid signal (BTC, ETH) with its signal status and whether it can be opened")
@@ -280,8 +280,8 @@ def main():
           "each order card says what the trade can cost: chance of losing, baht at the SL, the worst losing run and drawdown, liquidation")
     card_q, sheet_q = re.search(r"ขนาด([\d.]+)BTC", follow), re.search(r"ขนาด \(Size\)([\d.]+) BTC", follow)
     check(card_q and sheet_q and float(card_q.group(1)) == float(sheet_q.group(1)), "live size at the entry price equals the sheet's size")
-    check(all(k in r["smMain"] for k in ["ราคาเข้า ≈", "Stop Loss", "TP1 ขาย 50%", "ขนาด", "Margin", "เสี่ยง", "เข้าภายใน"]), "the order card holds every number to type in Binance")
-    check(r["charts"] >= 3, "charts draw when opened: one per signal and one for the held position (" + str(r["charts"]) + ")")
+    check(all(k in r["smMain"] for k in ["ลงเงิน (Margin)", "Isolated x", "เข้า", "SL", "TP1 ขาย 50%", "ขนาด", "ถ้าโดน SL", "เข้าภายใน"]), "the order card holds every number to type in Binance, the money to put in first")
+    check(r["charts"] == 0, "lean signal page: no charts (" + str(r["charts"]) + ")")
     check("ระบบจำลองกำลังถือสถานะ 1" in r["smMain"] and "LONG SOL +" in r["smMain"].split("ระบบจำลองกำลังถือสถานะ", 1)[1] and "(เกิน 0.5R)" in r["smMain"],
           "the system's SOL position, +1R from its entry, sits under holding / too late to follow, with how far it is")
     for must in ["LONG x", "SHORT x", "โอกาสกำไร", "เสี่ยง ", "ไม้ที่ชนะได้เฉลี่ย", "เป็นสถิติ ไม่ใช่การรับประกัน", "Leverage", "ความเสี่ยงต่อไม้", "Margin ที่วาง", "ทำไม x", "ความเสี่ยง", "LONG (Buy)", "SHORT (Sell)", "แท่งสัญญาณปิด", "เข้าภายใน", "ราคาเข้าอ้างอิง", "Stop Loss", "TP1 · ขาย", "ส่วนที่เหลือ", "Liquidation (ประมาณ)",
@@ -290,8 +290,8 @@ def main():
                  "เข้าแล้ว · บันทึกลงพอร์ต"]:
         check(must in r["smMain"], "trade sheet shows: " + must)
     fa = r["floatAlert"]
-    check(r["floatShown"] and "LONG BTC x" in fa and "SHORT ETH x" in fa and fa.count("เสี่ยง ") == 2 and "SL " in fa and "แตะดู" in fa,
-          "new signals pop a floating bar: side, coin, leverage, risk, entry/SL")
+    check(r["floatShown"] and "LONG BTC x" in fa and "SHORT ETH x" in fa and fa.count("ลงเงิน ") == 2 and "SL " in fa and "โอกาสกำไร" not in fa and "แตะดู" in fa,
+          "new signals pop a floating bar: side, coin, leverage, money to put in, entry/SL")
     check(sorted(r["floatCls"]) == ["fa l", "fa s"], "floating bars coloured by side (green LONG, red SHORT)")
     check(sorted(r["sheets"]) == ["sm-sum sm-sheet l", "sm-sum sm-sheet s"] and r["holds"] == ["card hold l st-hold"], "sheets and the held SOL LONG card in their side's colour")
     check(r["tfButtons"] == 0 and "ระบบเทรด Trend 4H" in r["smMain"] and "เช็กครั้งถัดไป" in r["smMain"] and "ผลงานระบบ 30 วัน" in r["smMain"],
@@ -304,8 +304,7 @@ def main():
     sg = r["packet"]["signals"]
     check(not [x for x in sg if x["kind"] == "ENTRY"], "37 THB: Binance's smallest ETH order would risk far more than 0.25% -> no ENTRY alert (NO TRADE)")
     bl = [x for x in sg if x["kind"] == "BLOCKED"]
-    check(len(bl) == 1 and bl[0]["symbol"] == "ETHUSDT" and bl[0]["side"] == "SHORT" and "ทุนไม่พอ" in bl[0]["reason"] and bl[0]["entry"] and bl[0]["sl"] and "qty" not in bl[0],
-          "37 THB: the valid ETH signal still notifies, as BLOCKED (levels and why, no order size)")
+    check(not bl and "ต่ำกว่าขั้นต่ำ Binance" in r["smMain"], "37 THB: no capital notification; the ETH card stays in the app with its levels")
     check("ทุนไม่พอ ไม่สามารถเข้าไม้ตามความเสี่ยงที่กำหนด" in r["smMain"] and "ETHUSDT Perp" not in r["smMain"] and r["acts"] == ["card act blocked s st-follow"],
           "37 THB: the screen says capital is not enough for the set risk; no order to copy, risk never raised")
     check("VALID SIGNAL" in r["smMain"] and "BELOW EXCHANGE MINIMUM" in r["smMain"] and "ใบสั่ง: NO TRADE" in r["smMain"] and "TRADEABLE" not in r["smMain"],
@@ -313,7 +312,6 @@ def main():
     check("NO TRADE: ทุนไม่พอ" in r["smMain"], "37 THB: the system's SOL position offers no order either (NO TRADE)")
     check("ระบบจำลองกำลังถือสถานะ 1" in r["smMain"] and "ผลงานระบบ 30 วัน" in r["smMain"] and "เช็กล่าสุด" in r["smMain"],
           "the system's open position, its 30-day record and the status line are shown")
-    check(r["chart"] or r["charts"] >= 1, "chart drawn for the open position")
     check("NaN" not in r["smMain"] and "undefined" not in r["smMain"], "37 THB: no NaN/undefined")
 
     r = run(page, "h4_float_exit", {"storage": h4, "capital": 1_000_000, "trendForce": {"BTCUSDT": "EXIT_LONG"}, "clickTf": "4h", "waitMs": 15000,
@@ -333,7 +331,7 @@ def main():
           "a position already +1R away: still an order to join at the market, with how complete the rule is (8/10) and what is missing")
     check(("เข้าตามได้" in s) or ("ไม่แนะนำให้เข้าตาม" in s) or ("ยังไม่มีผลทดสอบการเข้าตาม" in s) or ("ผลทดสอบไม่ชัดว่ากำไร" in s), "a position 0.2R from its entry: the late-entry test decides")
     check("ผลทดสอบบวกน้อย" not in s, "joining late is offered only where the test was clearly profitable, never 'small and unclear'")
-    check(r["charts"] >= 2 and "Stop Loss" in s and "TP1" in s, "each open position has its SL/TP and its chart")
+    check("Stop Loss" in s and "TP1" in s, "each open position has its SL/TP")
 
     # Live statuses: the price touches the system's SL in the 4-hour bar now forming -> ended; it runs past 0.5R -> too late;
     # 20 minutes after the close a new signal is still followable while the price is within 0.5R (the test of joining late).
@@ -355,10 +353,10 @@ def main():
     check("ทดสอบล่วงหน้า" in r["home"] and "/ 200 ไม้" in r["home"], "home: one line with the forward test's progress")
     check(all(k in (r.get("forwardStore") or "") for k in fwd), "the stored forward trades are kept when the scan merges new ones")
     r = run(page, "home_none", {"storage": h4, "capital": 1_000_000, "trendForce": {}, "clickTf": "4h", "waitMs": 15000, "justClosed": 14_400_000}, bg=False)
-    check(r["homeRows"] == [] and "NO SIGNAL" in r["home"] and r["paneOn"] == "home", "home with no signal says NO SIGNAL and lists nothing")
+    check(r["homeRows"] == [] and "NO SIGNAL" in r["sig"] and r["paneOn"] == "sig", "the app opens on signals; with none it says NO SIGNAL")
     r = run(page, "live_far", {"storage": h4, "capital": 1_000_000, "trendForce": {"BTCUSDT": "NEAR_LONG"}, "clickTf": "4h", "waitMs": 15000,
                                "justClosed": 14_400_000, "liveMove": {"BTCUSDT": 3}}, bg=False)
-    check(r["holds"] == ["card hold l st-hold"] and "ราคาห่างจุดเข้า +0.80R (เกิน 0.5R)" in r["smMain"] and "ตอนนี้ไม่ต้องทำอะไร" in r["smMain"],
+    check(r["holds"] == ["card hold l st-hold"] and "ราคาห่างจุดเข้า +0.80R (เกิน 0.5R)" in r["smMain"] and "NO SIGNAL" in r["sig"],
           "live: price 3% up = 0.8R from the entry -> too late to follow, nothing to follow now")
     check("ที่ +0.80R แบบนี้ในอดีต จบกำไร 79%" in r["smMain"], "live odds follow the live R: +0.8R ended in profit 79% of the time")
     check("ใกล้จุดเข้า" in r["smMain"] and re.search(r"ถ้าปิด(เหนือ|ใต้) [\d,.]+", r["smMain"]) and ("อีก " in r["smMain"] or "เลยเส้นแล้ว" in r["smMain"]),
@@ -408,7 +406,7 @@ def main():
     n, s = r["news"], r["smMain"] + r["note"]
     check("ข่าวเศรษฐกิจแรงใน 24 ชม.: CPI m/m" in r["newsTop"], "main screen: a high-impact US release in the next 24 h is flagged at the top")
     check("ปฏิทินเศรษฐกิจสหรัฐ" in n and "CPI m/m" in n and "Unemployment Claims" in n and "GDP q/q" not in n, "calendar: US releases only, with their Thai times")
-    check("Solana network outage" in n and "Binance · Delisting" in n and "SOL" in n and "ไม่มี AI" in n, "headlines from the free sources, coins tagged, no AI")
+    check("Solana network outage" in n and "Binance · Delisting" in n and "SOL" in n, "headlines from the free sources, coins tagged")
     check("ข่าว SOL 24 ชม." in s and "ข่าวแรงก่อนแท่งถัดไปปิด: CPI m/m" in s.split("รายละเอียดทั้งหมด", 1)[-1], "trade sheet: the coin's headlines and the release due before the next close")
     tone = {t[1]: t for t in r["newsTone"]}
     good, bad = tone.get("Bitcoin ETF inflows hit a record as BTC rallies"), tone.get("Solana network outage halts block production on www.coindesk.com")
@@ -416,6 +414,8 @@ def main():
     check(good and "good" in good[0].split() and good[2] == "rgb(14, 203, 129)" and bad and "bad" in bad[0].split() and bad[2] == "rgb(246, 70, 93)"
           and neutral and neutral[2] not in (good[2], bad[2]), "news: good headlines green, bad headlines red, neutral ones plain")
     check("ข่าวดี = เขียว" in n and "ข่าวร้าย = แดง" in n, "news: the colour key is shown")
+    check(good and good[3] == "ไทย: Bitcoin ETF inflows hit a record as BTC rallies" and "ไทย: Binance Futures Will Delist XYZUSDT" in n,
+          "news: headlines shown in Thai (the good/bad colour still read from the original words)")
     pk = r["packet"]["signals"][0]
     check("ข่าวแรง USD: CPI m/m" in pk["news"] and "Solana network outage" in pk["news"], "entry alert carries the news warning: " + pk["news"][:80])
     check("มุมมองของระบบ" in s and "ตลาดกลัว 38 ↓9 ใน 7 วัน" in s and "ข่าวดี 1" in s and "ข่าวร้าย 11" in s and "เข้า LONG SOL ตามระบบ · ข่าวสวนทางไม้นี้" in s,

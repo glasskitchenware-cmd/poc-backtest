@@ -170,52 +170,21 @@ final class SignalAlerts {
         int cap = item.optInt("leverage_cap", leverage);
         long expires = item.optLong("expires", 0);
         String key = "sent:" + tf + ":" + symbol + ":" + side;
-        String win = item.optString("win_pct", "");
-        String title = (side.equals("LONG") ? "🟢 " : "🔴 ") + "เข้า " + side + " " + symbol + " · " + tf + (leverage > 0 ? " · x" + leverage : "")
-                + (win.isEmpty() ? "" : " · โอกาสกำไร " + win + "%");
+        String coin = symbol.replace("USDT", "");
+        // Short on purpose: the order at a glance (enter, SL, TP, money to put in, until when).
+        String title = (side.equals("LONG") ? "🟢 " : "🔴 ") + side + " " + coin + (leverage > 0 ? " x" + leverage : "");
         StringBuilder b = new StringBuilder();
-        // First line is what the collapsed notification shows: the whole order.
-        b.append("เข้า ").append(entry).append(" · SL ").append(sl).append(" · ");
-        if (!tp5.isEmpty()) b.append("TP ").append(tp1).append(" / ").append(tp2).append(" / ").append(tp5);
-        else if (!tp1.isEmpty()) b.append("TP1 ").append(tp1).append(tp2.isEmpty() ? "" : " · TP2 " + tp2);
-        else b.append("ไม่มี TP (ออกตามสูตร)");
-        if (leverage > 0) b.append(" · x").append(leverage);
+        b.append("เข้า ").append(entry).append(" · SL ").append(sl);
+        if (!tp5.isEmpty()) b.append(" · TP ").append(tp1).append(" / ").append(tp2).append(" / ").append(tp5);
+        else if (!tp1.isEmpty()) b.append(" · TP1 ").append(tp1);
+        StringBuilder l2 = new StringBuilder();
+        String marginThb = item.optString("margin_thb", "");
+        if (!marginThb.isEmpty()) l2.append("ลงเงิน ").append(marginThb).append(" ฿");
         String risk = item.optString("risk_thb", "");
-        String riskPct = item.optString("risk_pct", "");
-        if (!riskPct.isEmpty()) b.append(" · เสี่ยง ").append(riskPct).append("%");
-        if (!risk.isEmpty()) b.append(riskPct.isEmpty() ? " · โดน SL เสีย ≈ " : " (≈ ").append(risk).append(riskPct.isEmpty() ? " ฿" : " ฿)");
-        // A high-impact US release before the next close, or a risk headline on the coin (free news, no AI).
-        String news = item.optString("news", "");
-        if (!news.isEmpty()) b.append("\n⚠️ ").append(cut(news, 160));
-        // How the news reads for this trade: market mood, the coin's good and bad headlines, and their direction.
-        String view = item.optString("view", "");
-        if (!view.isEmpty()) b.append("\n📰 ").append(cut(view, 160));
-        b.append("\nแท่งปิด ").append(bangkok(candle, "dd/MM HH:mm")).append(" น. (เวลาไทย UTC+7)");
-        if (expires > candle) b.append(" · ยกเลิกถ้ายังไม่เข้าภายใน ").append(bangkok(expires, "HH:mm")).append(" น.");
-        if (!tp5.isEmpty()) b.append("\nTP1 ").append(tp1).append(" (1R) · TP2 ").append(tp2).append(" (2R) · TP5 ").append(tp5).append(" (5R)");
-        else {
-            String plan = item.optString("tp_plan", "");
-            if (!plan.isEmpty()) b.append("\n").append(cut(plan, 200));
-            b.append("\n").append(cut(exitRule, 200));
-        }
-        if (item.has("margin_usdt")) {
-            b.append("\nMargin ≈ ").append(item.optString("margin_usdt")).append(" USDT (≈ ").append(item.optString("margin_thb")).append(" ฿)")
-                    .append(" · ถ้าโดน SL เสีย ≈ ").append(item.optString("risk_thb")).append(" ฿");
-        }
-        if (leverage > 0) {
-            b.append("\nLeverage ≤").append(leverage).append("x (เพดานที่เลือก ").append(cap).append("x)");
-            String liq = item.optString("liq_est", "");
-            if (!liq.isEmpty()) b.append(" · Liq ประมาณ ").append(liq).append(" (ไม่มีตาราง bracket จริง)");
-        }
-        String why = item.optString("rationale", "");
-        b.append("\nกลยุทธ์ ").append(item.optString("strategy", "?"));
-        if (!why.isEmpty()) b.append(": ").append(cut(why, 160));
-        String evidence = item.optString("evidence", "");
-        b.append("\n").append(evidence.isEmpty() ? "ยังไม่มีข้อมูลยืนยัน" : cut(evidence, 220));
-        if (!win.isEmpty()) b.append("\nโอกาสกำไร ").append(win).append("% = สัดส่วนไม้แบบนี้ที่ปิดกำไรในช่วงทดสอบ (สถิติ ไม่ใช่การรับประกัน)");
-        String confidence = item.optString("confidence", "");
-        if (!confidence.isEmpty()) b.append("\nความมั่นใจของสูตร: ").append(cut(confidence, 140));
-        b.append("\nสัญญาณทดลอง ไม่ใช่คำสั่งซื้อขาย · Paper เท่านั้น · ตรวจราคาล่าสุดก่อนตัดสินใจ");
+        if (!risk.isEmpty()) l2.append(l2.length() > 0 ? " · " : "").append("โดน SL −").append(risk).append(" ฿");
+        if (expires > candle) l2.append(l2.length() > 0 ? " · " : "").append("เข้าภายใน ").append(bangkok(expires, "HH:mm")).append(" น.");
+        if (l2.length() > 0) b.append("\n").append(l2);
+        if (tp5.isEmpty()) b.append("\n").append(tp1.isEmpty() ? "ถือจนแอปแจ้งปิด" : "TP1 ขายบางส่วน · ที่เหลือถือจนแอปแจ้งปิด");
         return new Note(key, candle, symbol, side, tf, title, b.toString(), "ENTRY");
     }
 
@@ -228,24 +197,13 @@ final class SignalAlerts {
         String level = item.optString("exit_level", "");
         String r = item.optString("r_now", "");
         String key = "sent:EXIT:" + tf + ":" + symbol + ":" + side;
-        String title = "🟠 ปิดไม้ " + side + " " + symbol + " · " + tf;
+        String title = "🟠 ปิด " + side + " " + symbol.replace("USDT", "");
         StringBuilder b = new StringBuilder();
-        b.append("ปิดด้วย Market ตอนนี้ (ถ้าถืออยู่) · ปิดแท่ง ").append(ref);
-        String rNow = item.optString("r_now", "");
-        if (!rNow.isEmpty()) b.append(" · ≈ ").append(rNow).append("R");
-        b.append("\nแท่งปิด ").append(bangkok(candle, "dd/MM HH:mm")).append(" น. (เวลาไทย UTC+7)");
-        b.append("\nสูตรปิด ").append(side).append(" ที่เข้า ").append(entry);
-        if (opened > 0) b.append(" เมื่อ ").append(bangkok(opened, "dd/MM HH:mm")).append(" น.");
-        b.append("\nแท่ง ").append(tf).append(" ปิด ").append(ref);
-        if (!level.isEmpty()) b.append(side.equals("LONG") ? " ต่ำกว่า " : " สูงกว่า ").append(level);
-        if (!r.isEmpty()) b.append(" · ตอนนี้ ≈ ").append(r).append("R");
-        String sl = item.optString("sl", "");
-        if (!sl.isEmpty()) b.append(" · SL เดิม ").append(sl);
-        b.append("\nถ้าถือไม้นี้อยู่: Positions → Close → Market · ถ้าไม่ได้ถือ ไม่ต้องทำอะไร");
-        String why = item.optString("rationale", "");
-        b.append("\nกลยุทธ์ ").append(item.optString("strategy", "?"));
-        if (!why.isEmpty()) b.append(": ").append(cut(why, 160));
-        b.append("\nสัญญาณทดลอง ไม่ใช่คำสั่งซื้อขาย · ตรวจราคาล่าสุดก่อนตัดสินใจ");
+        b.append("ปิด Market ตอนนี้");
+        if (!r.isEmpty()) b.append(" · ≈ ").append(r).append("R");
+        b.append("\nเข้าไว้ที่ ").append(entry);
+        if (opened > 0) b.append(" (").append(bangkok(opened, "dd/MM HH:mm")).append(")");
+        b.append(" · ไม่ได้ถือ ไม่ต้องทำอะไร");
         return new Note(key, candle, symbol, side, tf, title, b.toString(), "EXIT");
     }
 
@@ -256,17 +214,9 @@ final class SignalAlerts {
         String reason = item.optString("reason", "");
         if (entry.isEmpty() || sl.isEmpty() || reason.isEmpty()) return null;
         String key = "sent:BLOCKED:" + tf + ":" + symbol + ":" + side;
-        String title = item.optString("head", "ทุนไม่พอ") + " · " + side + " " + symbol + " · " + tf;
+        String title = "⚪ " + side + " " + symbol.replace("USDT", "") + " · ไม่ต้องเข้า";
         StringBuilder b = new StringBuilder();
-        b.append("สัญญาณ ").append(side).append(" ที่ ").append(entry).append(" · SL ").append(sl);
-        String tp1 = item.optString("tp1", "");
-        if (!tp1.isEmpty()) b.append(" · TP1 ").append(tp1);
-        b.append(" · NO TRADE ไม่มีใบสั่ง");
-        b.append("\nแท่งปิด ").append(bangkok(candle, "dd/MM HH:mm")).append(" น. (เวลาไทย UTC+7)");
-        b.append("\n").append(cut(reason, 220));
-        String evidence = item.optString("evidence", "");
-        if (!evidence.isEmpty()) b.append("\n").append(cut(evidence, 200));
-        b.append("\nสัญญาณทดลอง ไม่ใช่คำสั่งซื้อขาย");
+        b.append("NO TRADE · หยุดเข้าไม้ใหม่ชั่วคราว");
         return new Note(key, candle, symbol, side, tf, title, b.toString(), "BLOCKED");
     }
 
@@ -314,8 +264,7 @@ final class SignalAlerts {
                 String r = x.optString("r_now", "");
                 exits.add("🟠 ปิด " + side + " " + coin + (r.isEmpty() ? "" : " · " + r + "R"));
             } else if (kind.equals("BLOCKED")) {
-                String head = x.optString("head", "ทุนไม่พอ");
-                blocked.add("⚪ " + side + " " + coin + " · NO TRADE · " + (head.contains("ทุนไม่พอ") ? "ทุนไม่พอ" : "ระบบเฝ้าระวัง"));
+                blocked.add("⚪ " + side + " " + coin + " · NO TRADE");
             }
         }
         List<String> all = new ArrayList<>(entries);

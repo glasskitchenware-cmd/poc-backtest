@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "8.6";
+  var APP_VERSION = "9.0";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -423,7 +423,7 @@
 
     // Trades saved from the old rules (Squeeze, before Trend 4H): their money stays in the balance, but they are not
     // this formula's record, so its stats, monthly result and drawdown stops start after them. Nothing is deleted.
-    function oldRule(t) { return !(t.exit_rule && t.exit_rule.indexOf("แท่ง 4 ชม.") >= 0); }
+    function oldRule(t) { return !(t.exit_rule && (t.exit_rule.indexOf("แท่ง 4 ชม.") >= 0 || t.exit_rule.indexOf("แอปแจ้งปิด") >= 0)); }
     function plan() {
       var st = settings(), done = data.trades.filter(function (t) { return t.closed; });
       var old = done.filter(oldRule), closed = done.filter(function (t) { return !oldRule(t); });
@@ -607,7 +607,6 @@
     var risk = $("riskSel"), P = window.EVIDENCE_TREND && window.EVIDENCE_TREND.portfolio;
     Array.prototype.forEach.call(risk.options, function (o) {
       var x = P && P[o.value];
-      if (x) o.textContent = o.value + "% · ทดสอบ Trend 4H: ปีละ ~" + fmt(x.cagr, 0) + "% · ลงลึกสุด ~" + fmt(x.maxDD, 0) + "%";
     });
     risk.value = String(trendRiskPct());
     // Take-profit mode for Trend 4H: the scale-out plan chosen in research/pro, or none (the channel exit only).
@@ -656,6 +655,22 @@
     var NAMES = { BTC: "bitcoin", ETH: "ethereum", BNB: "bnb", SOL: "solana", XRP: "xrp|ripple", DOGE: "dogecoin", ADA: "cardano",
       AVAX: "avalanche", LINK: "chainlink", DOT: "polkadot", TRX: "tron", LTC: "litecoin" };
     var RISK = /hack|exploit|delist|lawsuit|\bsues?\b|charged|\bban(s|ned)?\b|bankrupt|insolven|\bhalt|outage|suspend|liquidat|\bETF\b|FOMC|\bCPI\b|rate (cut|hike)|tariff|แฮ็ก|ถอดถอน|ระงับ|ฟ้อง/i;
+    // Headlines in Thai: Google Translate's free endpoint, a batch of new titles per refresh, kept on the phone so a
+    // title is translated once. The good/bad reading stays on the original words.
+    var TR = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=th&dt=t&q=", TRK = "newsth.v1", th = {};
+    try { th = JSON.parse(localStorage.getItem(TRK) || "{}") || {}; } catch (e) { th = {}; }
+    function thOf(title) { return th[title] || title; }
+    function translate(list) {
+      var todo = list.map(function (x) { return x.title; }).filter(function (t, i, a) { return !th[t] && !/[\u0E00-\u0E7F]/.test(t) && a.indexOf(t) === i; }).slice(0, 20);
+      if (!todo.length) return Promise.resolve();
+      return httpGet(TR + encodeURIComponent(todo.join("\n"))).then(function (t) {
+        var out = (JSON.parse(t)[0] || []).map(function (seg) { return seg[0] || ""; }).join("").split("\n");
+        if (out.length !== todo.length) return;
+        todo.forEach(function (k, i) { if (out[i].trim()) th[k] = out[i].trim(); });
+        var keys = Object.keys(th); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(function (k) { delete th[k]; });
+        try { localStorage.setItem(TRK, JSON.stringify(th)); } catch (e) { /* this session only */ }
+      }).catch(function () { /* English stays */ });
+    }
     var KEY = "news.v1", HOUR = 3600000, s = { items: [], events: [], at: 0, calAt: 0, errors: [] }, inflight = null, timer = null;
     try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.items) s = c; } catch (e) { /* first run */ }
     function coinsIn(text) {
@@ -707,9 +722,10 @@
           s.items = items.filter(function (x) { var k = x.title.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; })
             .sort(function (a, b) { return b.time - a.time; }).slice(0, 120);
         }
-        s.at = Date.now(); s.errors = errors; inflight = null;
+        s.at = Date.now(); s.errors = errors;
         try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* the next refresh fills it again */ }
-        return s;
+        var day = Date.now() - 48 * HOUR;
+        return translate(s.items.filter(function (x) { return x.time >= day; })).then(function () { inflight = null; return s; });
       }));
     }
     function forCoin(symbol, hours) {
@@ -735,7 +751,7 @@
     // A headline: green when the word list reads it as good news, red as bad news, plain otherwise.
     function row(x, mine) {
       var t = toneOf(x.title), cls = t > 0 ? "good" : t < 0 ? "bad" : "", tags = x.coins.filter(function (k) { return mine.indexOf(k) >= 0; });
-      return '<div class="nw-row ' + cls + '"><a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a><div class="nw-meta">' +
+      return '<div class="nw-row ' + cls + '"><a href="' + esc(x.link) + '" target="_blank" rel="noopener" title="' + esc(x.title) + '">' + esc(thOf(x.title)) + '</a><div class="nw-meta">' +
         (cls ? '<span class="chip ' + cls + '">' + (t > 0 ? "ข่าวดี" : "ข่าวร้าย") + "</span>" : "") + (tags.length ? '<span class="chip sym">' + tags.join(" ") + "</span>" : "") +
         "<small>" + esc(x.src) + " · " + ago(x.time) + "ที่แล้ว</small></div></div>";
     }
@@ -758,7 +774,7 @@
       var score = function (x) { return (/^Binance/.test(x.src) ? 2 : 0) + (x.risk || x.coins.some(function (k) { return mine.indexOf(k) >= 0; }) ? 1 : 0); };
       var first = list.filter(function (x) { return score(x) > 0; }).sort(function (a, b) { return score(b) - score(a) || b.time - a.time; }).slice(0, n);
       var rest = list.filter(function (x) { return first.indexOf(x) < 0; });
-      return '<div class="card nw"><div class="card-hd"><b>ข่าว</b><small>ฟรี ไม่มี AI · ' + (s.at ? "อัปเดต " + thai(s.at).slice(9, 14) + " น. · " + list.length + " ข่าวใน 48 ชม." : "กำลังโหลด…") +
+      return '<div class="card nw"><div class="card-hd"><b>ข่าว</b><small>' + (s.at ? "อัปเดต " + thai(s.at).slice(9, 14) + " น. · " + list.length + " ข่าวใน 48 ชม." : "กำลังโหลด…") +
         (s.errors.length ? " · โหลดไม่ได้ " + s.errors.length + " แหล่ง" : "") + '</small></div><div class="chips"><span class="chip good">ข่าวดี = เขียว</span><span class="chip bad">ข่าวร้าย = แดง</span></div>' +
         '<div class="nw-sec">ปฏิทินเศรษฐกิจสหรัฐ 48 ชม.</div>' + eventsHtml(48) +
         '<div class="nw-sec">ข่าวที่เกี่ยวกับเหรียญของคุณ / ความเสี่ยง</div>' + (first.map(function (x) { return row(x, mine); }).join("") || '<small class="muted">ไม่มี</small>') +
@@ -1465,6 +1481,19 @@
     // What is validated for real money and what is not: the locked approval gate (research/hourly, 27 Oct 2026) and, when
     // the independent ledger has run (window.EVIDENCE_LEDGER, research/ledger), its result for each item.
     // The forward test against the locked gate: the only test on data nobody has seen. Needs 200 closed trades.
+    // Every signal since the forward start (losses included), and what it made at the capital and risk set now.
+    function historyHtml(F) {
+      var baht = function (r) { return r * money() * trendRiskPct() / 100; };
+      var why = { exit: "ปิดตามสัญญาณ", stop: "SL", stop_gap: "SL", end: "" };
+      var rows = F.closed.slice().reverse().map(function (t) {
+        return '<div class="perf-row">' + sidePill(t.dir) + " <b>" + t.symbol.replace("USDT", "") + "</b> <small>" + thai(t.entry_time).slice(0, 5) + " → " + thai(t.exit_time).slice(0, 5) +
+          (why[t.reason] ? " · " + why[t.reason] : "") + '</small><b class="r ' + tone(t.r) + '">' + fmt(baht(t.r), 0, true) + " ฿</b></div>";
+      }).join("");
+      return '<div class="card hist-card"><div class="hist-sum"><div><small>ไม้ที่ปิด</small><b>' + F.n + "</b></div><div><small>ชนะ</small><b>" + (F.n ? fmt(F.win, 0) + "%" : "—") +
+        '</b></div><div><small>รวม</small><b class="' + (F.n ? tone(F.sumR) : "muted") + '">' + (F.n ? fmt(baht(F.sumR), 0, true) + " ฿" : "—") + "</b></div></div>" +
+        '<p class="fine">ตั้งแต่ ' + thai(FORWARD_FROM).slice(0, 8) + " · คิดที่ทุน " + fmt(money(), 0) + " ฿ เสี่ยง " + trendRiskPct() + "%/ไม้</p>" +
+        (rows || '<p class="fine">ยังไม่มีไม้ที่ปิด</p>') + "</div>";
+    }
     function forwardHtml(F) {
       var since = thai(FORWARD_FROM).slice(0, 8), P = function (ok) { return ok ? '<b class="up">ผ่าน</b>' : '<b class="down">ยังไม่ผ่าน</b>'; };
       var row = function (k, v) { return '<div class="risk-row"><span>' + k + "</span><b>" + v + "</b></div>"; };
@@ -1548,11 +1577,12 @@
       if (block) return blockedCard(r, g, aid, tp1, block);
       return '<div class="card act ' + (long ? "l" : "s") + '" id="' + aid + '"><div class="card-hd">' + sidePill(g.dir, "เข้า", true) + ' <b class="sym">' + coin + '</b> <span class="lev">x' + g.lev + "</span>" +
           (v.win !== null ? '<span class="chip">ชนะ ' + fmt(v.win, 0) + "% (" + v.n + " ไม้ 2023–26)</span>" : "") + "</div>" + liveHead(r.symbol, r.close) +
-        '<div class="facts three">' + fact("ราคาเข้า ≈", price(g.entry)) + fact("Stop Loss", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
-          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + "</span>") : fact("Take Profit", "ไม่ตั้ง")) +
+        '<div class="sz-big"><span>ลงเงิน (Margin)</span><div><b data-m>' + fmt(z.marginB, 0) + "</b><small>บาท · Isolated x" + g.lev + "</small></div></div>" +
+        '<div class="facts three">' + fact("เข้า", price(g.entry)) + fact("SL", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
+          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + "</span>") : fact("TP", "รอแจ้งปิด")) +
           fact("ขนาด", '<span data-q>' + qtyTxt(z.qty) + "</span><small>" + coin + "</small>") +
-          fact("Margin", '<span data-m>' + fmt(z.marginB, 0) + "</span><small>บาท</small>") +
-          fact("เสี่ยง", '<span data-rk>' + fmt(z.lossB / cap * 100, 2) + '%</span><small data-rb>≈ ' + fmt(z.lossB, 0) + " บาท</small>") + "</div>" +
+          fact("ถ้าโดน SL", '<span class="down" data-rb>≈ ' + fmt(z.lossB, 0) + ' บาท</span><small data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</small>") +
+          fact("เข้าภายใน", thai(g.expires).slice(9, 14) + " น.") + "</div>" +
         '<p class="fine">Isolated x' + g.lev + " · เข้าภายใน " + thai(g.expires).slice(9, 14) + " น. · ตั้ง SL ใน Binance ทันที · ที่เหลือปิดเมื่อแอปเด้ง \"ปิดไม้\"</p>" + marginNote(z.marginB) +
         '<details class="card-more"><summary>ความเสี่ยงของไม้นี้ · ข่าว</summary>' + riskBox(g, z, v) + moodLine(r.symbol, g.dir) +
           '<p class="fine">' + (g.minSize ? "ขนาดขั้นต่ำของ Binance" : "ขนาดคิดจากราคาตอนนี้ ให้เสี่ยงเท่าเดิมถึง SL") + "</p></details>" +
@@ -1565,7 +1595,7 @@
       return '<div class="card act blocked ' + (g.dir > 0 ? "l" : "s") + '" id="' + bid + '"><div class="card-hd">' + sidePill(g.dir, "สัญญาณ", false) + ' <b class="sym">' + r.symbol.replace("USDT", "") + "</b></div>" +
         liveHead(r.symbol, r.close) + '<div class="facts three">' + fact("ราคาเข้าของระบบ", price(g.entry)) + fact("Stop Loss", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
           (tp1 ? fact("TP1", '<span class="up">' + price(tp1.price) + "</span>") : fact("Take Profit", "ไม่ตั้ง")) + "</div>" +
-        '<div class="callout bad sm">' + ic("alert") + "<span><b>ใบสั่ง: NO TRADE</b> · " + esc(block) + " · สัญญาณถูกต้องตามสูตร แต่คุณเปิดไม้นี้ตามความเสี่ยงที่ตั้งไม่ได้ · ไม่เพิ่มความเสี่ยงให้อัตโนมัติ</span></div></div>";
+        '<div class="callout bad sm">' + ic("alert") + "<span><b>ใบสั่ง: NO TRADE</b> · " + (g.noCapital ? "ต่ำกว่าขั้นต่ำ Binance" : "หยุดเข้าไม้ใหม่ชั่วคราว") + '</span><span class="hidden">' + esc(block) + "</span></div></div>";
     }
     // A trade's news read: the coin's good and bad headlines, whether they point the trade's way, and how the rule's past
     // trades did in the same market mood. The market mood and what the mood study found are in the system's note.
@@ -1674,11 +1704,9 @@
           '</small><b class="r ' + tone(t.r) + '">' + fmt(t.r, 2, true) + "R</b></div>";
       }).join("");
       var idle = '<div class="card idle" id="emptyFollow">' + (busyNow ? ic("clock") + "<div><b>กำลังเช็ก " + selectedCoins().length + " เหรียญ…</b></div></div>"
-        : ic("check") + "<div><b>ตอนนี้ไม่ต้องทำอะไร</b><p>ยังไม่มีไม้ที่ตามได้ · แอปจะเด้งแจ้งเตือนเองเมื่อมีไม้ใหม่หรือต้องปิดไม้" +
-          (entries.length + held.length ? "" : " · ระบบยังไม่มีไม้เปิด") + "</p></div></div>");
+        : ic("check") + "<div><b>NO SIGNAL</b><p>รอแจ้งเตือน" + (lastScan ? " · เช็กล่าสุด " + thai(lastScan).slice(9, 14) + " น." : "") + "</p></div></div>");
       noteOf = { list: list, held: held };
-      var noTrade = paused ? '<div class="callout bad">' + ic("alert") + "<div><b>NO TRADE · ระบบหยุดเข้าไม้ใหม่</b><small>" + RECENT.N + " ไม้ล่าสุดของระบบรวม " +
-        fmt(RECENT.last, 1, true) + "R แย่กว่าที่ผลทดสอบเคยเจอในช่วงยาวเท่ากัน (" + fmt(RECENT.band.min, 1, true) + "R) · ผลทดสอบไม่ครอบคลุมสภาพนี้แล้ว · ไม้ที่ถืออยู่ยังแจ้งปิดตามปกติ · กลับมาแจ้งเข้าเมื่อกลับเข้ากรอบ</small></div></div>" : "";
+      var noTrade = paused ? '<div class="callout bad">' + ic("alert") + "<div><b>NO TRADE · ระบบหยุดเข้าไม้ใหม่</b><small>ชั่วคราว · ไม้ที่ถืออยู่ยังแจ้งปิดตามปกติ</small></div></div>" : "";
       var sig = '<div class="pane-hd">สัญญาณ</div>' + noTrade;
       sig += '<div class="sec-hd">สัญญาณใหม่ <span class="cnt" id="cntFollow"></span><small id="feedSt">กำลังต่อราคาสด…</small></div>' +
         '<div id="grpFollow">' + cards + "</div>" + idle +
@@ -1697,7 +1725,8 @@
       }).join("");
       if (watch.length) sig += '<div class="sec-hd" id="secWatch">ใกล้จุดเข้า <span class="cnt">' + watch.length + '</span><small>เข้าเมื่อแท่ง 4 ชม. ปิด ' + thai(watch[0].watch.closeAt).slice(9, 14) +
         ' น. เลยเส้น</small></div><div class="card watch" id="smWatch">' + watchRows + '<p class="fine">ระหว่างแท่งราคาอาจทะลุแล้วกลับ สูตรนับเฉพาะราคาปิด · แอปเด้งแจ้งเตือนเองทันทีที่แท่งปิดเข้าเงื่อนไข</p></div>';
-      sig += '<div id="secHold"><div class="sec-hd">ระบบจำลองกำลังถือสถานะ <span class="cnt" id="cntHold"></span><small>Paper ของระบบ ไม่ใช่ไม้ใน Binance ของคุณ · R นับจากจุดเข้าของระบบ</small></div><div id="grpHold"></div></div>';
+      sig += '<div id="secHold"><div class="sec-hd">ถืออยู่ <span class="hidden">ระบบจำลองกำลังถือสถานะ</span> <span class="cnt" id="cntHold"></span><small>Paper ของระบบ ไม่ใช่ไม้ใน Binance ของคุณ · R นับจากจุดเข้าของระบบ</small></div><div id="grpHold"></div></div>';
+      sig += newsBox();
       var endedStatic = (exits ? results.filter(function (r) { return r.exit; }).length : 0) + ended.length;
       // Home: in five seconds, is there a signal, can it be opened, how the system did lately, and the coins close to one.
       var minis = Object.keys(LC).map(function (id) {
@@ -1718,13 +1747,13 @@
           '<p class="fine hidden"></p></div><button class="link-btn" type="button" data-goto="sig" data-scroll="secWatch">ดูทั้งหมด ' + watch.length + " เหรียญ ›</button></div>" : "");
       // Results: how the rule did, by period, and what is and is not validated.
       var T = window.EVIDENCE_TREND, port = T && T.portfolio && T.portfolio[String(trendRiskPct())];
-      var res = '<div class="pane-hd">ผลทดสอบ</div>' + forwardHtml(F) + perfHtml() + validationHtml() + '<details class="card-more res-more"><summary>ผลย้อนหลังแยกช่วง · ความเชื่อมั่น</summary>' + periodsHtml() + confidenceHtml() +
+      var res = '<div class="pane-hd">ประวัติ</div>' + historyHtml(F) + '<div class="hidden">' + forwardHtml(F) + perfHtml() + validationHtml() + '<details class="card-more res-more"><summary>ผลย้อนหลังแยกช่วง · ความเชื่อมั่น</summary>' + periodsHtml() + confidenceHtml() +
         (normalText() ? '<div class="card"><p>' + esc(normalText()) + '</p><p class="fine">ผลจริงอยู่ในกรอบนี้ = สูตรทำงานปกติ ไม่ใช่สูตรพัง · เทียบผลจริงได้ที่ เพิ่มเติม → เมนูเต็ม → พอร์ต → Paper' +
           (lc ? " (ล่าสุด: " + esc(lc.text.split(":")[0]) + ", " + lc.n + " ไม้)" : "") + "</p></div>" : "") +
         (port ? '<div class="card"><p>ผลทดสอบ ' + trendPeriod() + " (12 เหรียญ, walk-forward): เสี่ยง " + trendRiskPct() + "%/ไม้ → พอร์ตโตเฉลี่ยปีละ " +
-          fmt(port.cagr, 1, true) + "% · ช่วงแย่สุด −" + fmt(port.maxDD, 1) + "% · ชนะ " + fmt(T.all.win, 0) + '% ของไม้</p><p class="fine">ผลจริงมักแย่กว่าทดสอบ · สัญญาณไม่ใช่คำสั่งซื้อขาย</p></div>' : "") + "</details>";
+          fmt(port.cagr, 1, true) + "% · ช่วงแย่สุด −" + fmt(port.maxDD, 1) + "% · ชนะ " + fmt(T.all.win, 0) + '% ของไม้</p><p class="fine">ผลจริงมักแย่กว่าทดสอบ · สัญญาณไม่ใช่คำสั่งซื้อขาย</p></div>' : "") + "</details></div>";
       h = '<div class="sm-pane" data-pane="home">' + home + '</div><div class="sm-pane" data-pane="sig">' + sig + '</div><div class="sm-pane" data-pane="res">' + res + "</div>";
-      var more = '<div id="smNote">' + traderNote(list, held) + '</div>' + Routine.html() + '<div class="sec-hd">ข่าว</div><div id="smNewsTop">' + News.topHtml() + "</div>" + newsBox();
+      var more = '<div id="smNote">' + traderNote(list, held) + '</div>' + Routine.html() + '<div id="smNewsTop">' + News.topHtml() + "</div>";
       LCended = endedStatic;
       return { html: h, more: more, held: held, entries: entries };
     }
@@ -1830,7 +1859,7 @@
         (list.length ? list.slice(0, 4).map(function (x) { return News.row(x, mine); }).join("") : '<small class="muted">ไม่มีข่าวที่พูดถึงเหรียญนี้</small>');
     }
     function newsBox() { return '<div id="smNews">' + newsList() + "</div>"; }
-    function newsList() { return News.listHtml(selectedCoins().map(function (c) { return c.replace("USDT", ""); }), 8); }
+    function newsList() { return News.listHtml(selectedCoins().map(function (c) { return c.replace("USDT", ""); }), 5); }
     // New headlines every 2 minutes: only the news boxes change, so the sheets, charts and scroll position stay.
     function redrawNews() {
       if ($("smNewsTop")) $("smNewsTop").innerHTML = News.topHtml();
@@ -1902,15 +1931,15 @@
       results.filter(function (r) { return r.exit; }).forEach(function (r) {
         var x = r.exit, key = "X:" + tf + ":" + r.symbol + ":" + x.dir + ":" + x.candle;
         if (!floatSeen[key]) fresh.push({ key: key, cls: "x", go: "smExit" + r.symbol,
-          head: "ปิดไม้ " + (x.dir > 0 ? "LONG " : "SHORT ") + coin(r.symbol) + " ตอนนี้ (ถ้าถืออยู่)", body: "ปิดด้วย Market · ตอนนี้ " + fmt(x.r, 2, true) + "R · " + TF[tf].name });
+          head: "ปิดไม้ " + (x.dir > 0 ? "LONG " : "SHORT ") + coin(r.symbol) + " ตอนนี้", body: "ปิด Market · " + fmt(x.r, 2, true) + "R" });
       });
       list.forEach(function (r, i) {
         var g = r.signal, key = "E:" + tf + ":" + r.symbol + ":" + g.dir + ":" + g.candle, long = g.dir > 0;
         if (floatSeen[key]) return;
-        var v = verdictOf(r.symbol, tf, sized(g).lossB / cap * 100), tp1 = g.ladder && g.ladder[0] ? g.ladder[0].price : hasTp(g) ? g.tps[0] : null;
+        var z = sized(g), tp1 = g.ladder && g.ladder[0] ? g.ladder[0].price : hasTp(g) ? g.tps[0] : null;
         fresh.push({ key: key, cls: long ? "l" : "s", go: isTrend(tf) ? "smAct" + i : "smSheet" + i,
-          head: (long ? "LONG " : "SHORT ") + coin(r.symbol) + " x" + g.lev + (v.win !== null ? " · โอกาสกำไร " + fmt(v.win, 0) + "%" : "") + " · เสี่ยง " + fmt(v.risk, 2) + "%",
-          body: "เข้า " + price(g.entry) + " · SL " + price(g.stop) + (tp1 ? " · TP1 " + price(tp1) : " · ไม่มี TP") + " · " + TF[tf].name });
+          head: (long ? "LONG " : "SHORT ") + coin(r.symbol) + " x" + g.lev + " · ลงเงิน " + fmt(z.marginB, 0) + " ฿",
+          body: "เข้า " + price(g.entry) + " · SL " + price(g.stop) + (tp1 ? " · TP1 " + price(tp1) : "") });
       });
       // The background scan's hidden page shares storage with the app and must not use up the in-app alert.
       if (!fresh.length || location.hash === "#bg") return;
@@ -2534,7 +2563,7 @@
       fee: FUT.fee + FUT.slippage, lev: g.lev, hold_hours: g.hold }
       : { symbol: r.symbol, dir: g.dir, entry: g.entry, stop: g.stop, qty: g.qty, fx: fx, risk: g.riskUsdt * fx, fee: FUT.fee + FUT.slippage, lev: g.lev,
         tp1: g.ladder && g.ladder[0] ? g.ladder[0].price : null,
-        exit_rule: (g.ladder ? ladderText(g.ladder) + " · " : "") + "ออกเมื่อแอปเด้งปิดไม้ (แท่ง 4 ชม. ปิดหลุด 10 แท่ง)" };
+        exit_rule: (g.ladder ? ladderText(g.ladder) + " · " : "") + "ที่เหลือปิดเมื่อแอปแจ้งปิด" };
   }
 
   // Trend 4H plan from a coin's closed 4h bars (same rule and take profit as the alerts): the position the rule holds
@@ -2755,7 +2784,7 @@
     var sigs = (plan.state === "ok" || plan.state === "half") && !(isTrend(tf) && systemPaused()) ? results.filter(function (r) { return r.signal && !r.signal.below_minimum; }) : [];
     var exits = results.filter(function (r) { return r.exit; });
     var paused = isTrend(tf) && systemPaused(), planStop = !(plan.state === "ok" || plan.state === "half");
-    var blocked = isTrend(tf) ? results.filter(function (r) { return r.signal && sigs.indexOf(r) < 0 && (r.signal.noCapital || ((paused || planStop) && !r.signal.below_minimum)); }).map(function (r) {
+    var blocked = isTrend(tf) ? results.filter(function (r) { return r.signal && sigs.indexOf(r) < 0 && !r.signal.noCapital && (paused || planStop) && !r.signal.below_minimum; }).map(function (r) {
       return r.signal.noCapital ? blockedPayload(r, tf, r.signal.reject, "สัญญาณถูกต้อง แต่ทุนไม่พอ")
         : blockedPayload(r, tf, paused ? "ระบบเฝ้าระวัง: " + RECENT.N + " ไม้ล่าสุดแย่กว่าที่ผลทดสอบเคยเจอ หยุดเข้าไม้ใหม่" : plan.message, "สัญญาณถูกต้อง แต่ NO TRADE");
     }) : [];
