@@ -227,7 +227,7 @@ body.simple #menuBtn,body.simple #liveBadge{display:none!important}
 .note-list li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--muted)}
 .note-list li.l::before{background:var(--up)}.note-list li.s::before{background:var(--down)}.note-list li.x::before{background:var(--exit)}.note-list li.warn::before{background:var(--yel)}
 .perf-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);margin-top:8px;font-size:13.5px}.perf-row small{color:var(--muted);font-size:12px}.perf-row .r{margin-left:auto}
-.perf-row .r{white-space:nowrap;text-align:right}.perf-row .r small{display:block;font-size:11px;font-weight:600}.perf-row small .hist-calc{display:block;font-size:11.5px;margin-top:2px;color:var(--muted)}#ddOut{white-space:pre-line}
+.perf-row .r{white-space:nowrap;text-align:right}.perf-row .r small{display:block;font-size:11px;font-weight:600}.perf-row small .hist-calc{display:block;font-size:11.5px;margin-top:2px;color:var(--muted)}.dd-eg{background:var(--bg);border-radius:var(--r-sm);padding:10px 12px;margin-top:6px}.dd-h{font-size:14px;color:var(--ink);margin-bottom:6px}.dd-r{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:14px}.dd-r span{flex:1;color:var(--muted)}.dd-r b{font-size:15px}.dd-r small{width:84px;text-align:right}.dd-eg>small{display:block;margin-top:6px}
 .perf .callout{margin-bottom:4px}
 .more-chart summary,.lv-act summary{font-size:13px;color:var(--muted);margin-top:10px;cursor:pointer;padding:4px 0}
 .sm-more{margin-top:22px}.sm-more>summary{padding:12px 14px;border-radius:var(--r);background:var(--panel);font-size:13.5px;color:var(--muted);cursor:pointer;list-style-position:inside}
@@ -314,7 +314,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
       <label style="margin-top:10px">ยอมให้พอร์ตลงได้สูงสุด
         <select id="ddSel"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60% (สูงสุด)</option></select>
       </label>
-      <p class="fine" id="ddOut"></p>
+      <div class="fine" id="ddOut"></div>
       <select id="riskSel" class="hidden"><option value="0.1">0.1%</option><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select>
       <button id="smAlerts" class="hidden" type="button"></button>
   <label class="checks" style="margin-top:12px"><input type="checkbox" id="autoScan"> <span id="autoScanLabel">แจ้งเตือนสัญญาณ</span></label>

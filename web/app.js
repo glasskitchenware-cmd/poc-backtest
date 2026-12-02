@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.6";
+  var APP_VERSION = "9.7";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -2409,8 +2409,20 @@
         for (var i = 1; i < pts.length; i++) if (risk <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (risk - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); }
         return pts[pts.length - 1][1];
       };
-      var ddPaint = function () { $("ddOut").textContent = "= เสี่ยง " + fmt(trendRiskPct(), 2) + "% ต่อไม้ · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(trendRiskPct()), 0) + "%\nไม้ละ: โดน SL −" + fmt(money() * trendRiskPct() / 100, 0) +
-        " ฿ · ไม้ที่วิ่ง 3R +" + fmt(3 * money() * trendRiskPct() / 100, 0) + " ฿"; };
+      // One trade at the setting chosen, in baht: the margin, the leverage, what the SL costs and what a 3R run pays. The stop
+      // distance is the median of the system's own recorded trades (the forward record); 2.5% until it has any.
+      var ddPaint = function () {
+        var st = [];
+        try { var fw = JSON.parse(localStorage.getItem("forward.v1") || "{}"); Object.keys(fw).forEach(function (k) { var t = fw[k]; if (t.entry > 0 && t.risk > 0) st.push(t.risk / t.entry); }); } catch (e) { /* none yet */ }
+        st.sort(function (a, b) { return a - b; });
+        var sp = st.length ? st[Math.floor(st.length / 2)] : 0.025, rp = trendRiskPct(), loss = money() * rp / 100, lev = levFor(1, sp), size = loss / sp, mg = size / lev;
+        $("ddOut").innerHTML = '<div class="dd-eg"><div class="dd-h">เสี่ยง ' + fmt(rp, 2) + "% ต่อไม้ = ลงเงิน <b>" + fmt(mg, 0) + " ฿</b> × <b>x" + lev + "</b> (ขนาดไม้ " + fmt(size, 0) + " ฿)</div>" +
+          '<div class="dd-r"><span>โดน SL</span><b class="down">−' + fmt(loss, 0) + " ฿</b><small>ROE −" + fmt(loss / mg * 100, 0) + "%</small></div>" +
+          '<div class="dd-r"><span>วิ่ง 2R</span><b class="up">+' + fmt(2 * loss, 0) + " ฿</b><small>ROE +" + fmt(2 * loss / mg * 100, 0) + "%</small></div>" +
+          '<div class="dd-r"><span>วิ่ง 3R</span><b class="up">+' + fmt(3 * loss, 0) + " ฿</b><small>ROE +" + fmt(3 * loss / mg * 100, 0) + "%</small></div>" +
+          "<small>SL ห่าง " + fmt(sp * 100, 1) + "% (" + (st.length ? "กลาง " + st.length + " ไม้ของระบบ" : "ค่าประมาณ") + ") · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(rp), 0) + "%</small></div>";
+      };
+      $("smCap").addEventListener("change", function () { setTimeout(ddPaint, 0); });
       var ddStored = null;
       try { ddStored = localStorage.getItem("ddLimit"); } catch (e) { /* optional */ }
       $("ddSel").value = ddStored || (function () { var d = ddForRisk(trendRiskPct()); var o = [10, 15, 20, 30, 40, 50, 60].filter(function (x) { return x >= d - 0.5; }); return o.length ? o[0] : 60; })();
