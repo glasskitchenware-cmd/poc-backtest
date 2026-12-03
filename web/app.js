@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.11";
+  var APP_VERSION = "9.12";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1061,9 +1061,12 @@
   var TF = { "4h": { ms: 14400000, days: 250, name: "4 ชม." }, "1h": { ms: 3600000, days: 100, name: "1 ชม." },
     "15m": { ms: 900000, days: 30, name: "15 นาที" }, "5m": { ms: 300000, days: 14, name: "5 นาที" } };
   // Trend 4H (web/trend.js): the main strategy since v4.4. Risk per trade comes from the portfolio setting, at most 1%.
-  var TREND = { tf: "4h", id: "donchian4h", name: "Trend 4H · Donchian 20/10 · SL 3 ATR · EMA200", maxRiskPct: 5 };   // the user sets risk per trade; the tests cover up to 1% (research/pro/marginsize for more)
+  var TREND = { tf: "4h", id: "donchian4h", name: "Trend 4H · Donchian 20/10 · SL 3 ATR · EMA200", maxRiskPct: 10 };   // the user sets risk per trade; the tests cover up to 1% (research/pro/marginsize for more)
   function isTrend(tf) { return tf === TREND.tf; }
   function hasTp(g) { return !!(g.tps && g.tps.length); }
+  // Margin per trade at most 5% of the capital at 1% risk (as tested), scaled with the risk the user sets above 1%, so a
+  // chosen 10% risk is really 10% at the SL instead of shrinking silently.
+  function marginCap() { return LOCK.marginShare * Math.max(1, trendRiskPct()); }
   function trendRiskPct() { return Math.max(0.1, Math.min(TREND.maxRiskPct, readNumber("pfRisk", 0.25))); }
   function tpMode() { try { return localStorage.getItem("tpMode") || "ladder"; } catch (e) { return "ladder"; } }
   // The scale-out plan research/pro chose on 2020-2022 (null: no take profit, the channel exit only).
@@ -1461,6 +1464,16 @@
       var a = Math.abs(b), d = a < 10 ? (a < 1 ? 2 : 1) : 0;
       return (b >= 0 ? "+" : "−") + fmt(a, d) + ' ฿ <small class="pnl-sub">' + (tag ? tag + " · " : "") + "ROE " + fmt(mg > 0 ? b / mg * 100 : NaN, 2, true) + "% · x" + lev + "</small>";
     }
+    // The price ladder: every level of the trade top to bottom (price order) with the baht at it, and where the price is now.
+    function ladder(rows, now, sym) {
+      rows = rows.filter(function (x) { return x && x.p > 0; });
+      if (now > 0) rows.push({ k: "▶ ตอนนี้", p: now, b: null, cls: "now", live: sym });
+      rows.sort(function (a, b) { return b.p - a.p; });
+      return '<div class="ladder">' + rows.map(function (x) {
+        return '<div class="lad ' + x.cls + '"><span>' + x.k + (x.note ? "<small>" + x.note + "</small>" : "") + "</span><b" + (x.live ? ' data-now="' + x.live + '"' : "") + ">" + price(x.p) + "</b><em>" +
+          (x.b === null || x.b === undefined ? (x.em || "") : (x.b >= 0 ? "+" : "−") + fmt(Math.abs(x.b), 0) + " ฿") + "</em></div>";
+      }).join("") + "</div>";
+    }
     function fact(k, v) { return "<div><small>" + k + "</small><b>" + v + "</b></div>"; }
     // The live cards of the main screen (new signals and the system's positions), by element id: what paintLive needs to
     // put each one under "follow now", "holding, too late to follow" or "ended", and to refresh its numbers.
@@ -1469,7 +1482,7 @@
     // price that moved since the 4-hour close does not change what a stop costs.
     function liveSize(g, p) {
       var f = g.minSize ? 1 : money() / (g.balanceUsdt * fx), k = 2 * (FUT.fee + FUT.slippage), cost = k * p, dist = Math.abs(p - g.stop), st = g.step || 0;
-      var q = g.minSize ? g.qty : Math.min(g.qty * f * (Math.abs(g.entry - g.stop) + k * g.entry) / (dist + cost), LOCK.marginShare * money() / fx * g.lev / p);
+      var q = g.minSize ? g.qty : Math.min(g.qty * f * (Math.abs(g.entry - g.stop) + k * g.entry) / (dist + cost), marginCap() * money() / fx * g.lev / p);
       if (st) q = Math.max(1, Math.round(q / st)) * st;   // the nearest size Binance takes, as the sheet shows it
       var minQ = Math.max(g.minQty || 0, (g.minNotional || 0) / p), forced = q < minQ;
       if (forced) q = st ? Math.ceil(minQ / st - 1e-9) * st : minQ;
@@ -1520,7 +1533,11 @@
       var pnl = base * (rz + left * it.dir * (it.now - it.entry) / k), lev = levFor(it.entry, k), mg = base * it.entry / k / lev;
       return '<div class="card hold ' + (long ? "l" : "s") + '" id="' + hid + '"><div class="card-hd">' + sidePill(it.dir) + ' <b class="sym">' + coin + '</b> <b class="big ' + tone(pnl) + '" data-livepos="' + r.symbol +
           '" data-e="' + it.entry + '" data-d="' + it.dir + '" data-k="' + k + '" data-big="1" data-base="' + base + '" data-rz="' + rz + '" data-left="' + left + '" data-mg="' + mg + '" data-lev="' + lev + '">' + bahtPnl(pnl, mg, lev) + "</b></div>" + liveHead(r.symbol, it.now) +
-        '<div class="facts">' + fact("ราคาเข้า · " + thai(it.entryTime).slice(0, 5) + " " + thai(it.entryTime).slice(9, 14), price(it.entry)) +
+        ladder([tp ? { k: "ขายกำไร " + tp.label, p: tp.price, b: base * (rz + left * it.dir * (tp.price - it.entry) / k), cls: "tp", note: "ขาย " + fracTxt(tp.frac || 0.5) } : null,
+          it.exitOn ? { k: "แอปสั่งปิด", p: it.exitLevel, b: base * (rz + left * it.dir * (it.exitLevel - it.entry) / k), cls: "ex", note: "เมื่อแท่ง 4 ชม. ปิดเลย" } : null,
+          { k: "ราคาเข้า", p: it.entry, b: base * rz, cls: "in" },
+          { k: "ตัดขาดทุน SL", p: it.stop, b: base * (rz - left), cls: "sl" }], it.now, r.symbol) +
+        '<div class="facts hidden">' + fact("ราคาเข้า · " + thai(it.entryTime).slice(0, 5) + " " + thai(it.entryTime).slice(9, 14), price(it.entry)) +
           fact("ตัดขาดทุน (SL)", '<span class="down">' + price(it.stop) + '</span><small data-dsl></small>') +
           (tp ? fact("ขายกำไร " + tp.label + (done ? " (TP" + done + " ขายแล้ว)" : ""), '<span class="up">' + price(tp.price) + '</span><small data-dtp></small>')
             : it.tpLevels.length ? fact("ขายกำไร", "ขายครบแล้ว") : fact("ขายกำไร", "รอแอปแจ้งปิด")) +
@@ -1656,7 +1673,11 @@
       return '<div class="card act ' + (long ? "l" : "s") + '" id="' + aid + '"><div class="card-hd">' + sidePill(g.dir, "เข้า", true) + ' <b class="sym">' + coin + '</b> <span class="lev">x' + g.lev + "</span>" +
           (v.win !== null ? '<span class="chip">ชนะ ' + fmt(v.win, 0) + "% (" + v.n + " ไม้ 2023–26)</span>" : "") + "</div>" + liveHead(r.symbol, r.close) +
         '<div class="sz-big"><span>ลงเงิน (Margin)</span><div><b data-m>' + fmt(z.marginB, 0) + "</b><small>บาท · Isolated x" + g.lev + "</small></div></div>" +
-        '<div class="facts three">' + fact("เข้า", price(g.entry)) + fact("SL", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
+        ladder([tp1 ? { k: "ขายกำไร TP1", p: tp1.price, b: z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, cls: "tp", note: "ขาย " + fracTxt(tp1.frac) } : null,
+          { k: "เข้า " + (long ? "Long" : "Short"), p: g.entry, b: null, cls: "in", em: "ลง " + fmt(z.marginB, 0) + " ฿" },
+          { k: "ตัดขาดทุน SL", p: g.stop, b: -z.lossB, cls: "sl", note: "ปิดทั้งหมด" }]) +
+        (tp1 ? '<p class="lad-rest">อีก ' + fracTxt(1 - tp1.frac) + " ที่เหลือ: ถือต่อจนแอปเด้ง \"ปิดไม้\" (ไม้ที่วิ่งไกลกำไรมาจากส่วนนี้)</p>" : "") +
+        '<div class="facts three hidden">' + fact("เข้า", price(g.entry)) + fact("SL", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
           (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + '</span><small class="up">+' + fmt(z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, 0) + " ฿</small>") : fact("TP", "รอแจ้งปิด")) +
           fact("ขนาด", '<span data-q>' + qtyTxt(z.qty) + "</span><small>" + coin + "</small>") +
           fact("ถ้าโดน SL", '<span class="down" data-rb>≈ ' + fmt(z.lossB, 0) + ' บาท</span><small data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</small>") +
@@ -1923,7 +1944,7 @@
         row("Margin ที่ใช้", usd(marginU) + " ≈ " + fmt(z.marginB, 0) + " ฿ (" + fmt(z.marginB / cap * 100, 1) + "% ของทุน)") +
         row("ค่าธรรมเนียม+slippage", "≈ " + fmt(feeB, 1) + " ฿ ไป-กลับ") +
         row("ราคาขยับ 1%", "≈ ±" + fmt(z.notional * 0.01 * fx, 1) + " ฿") +
-        (g.sizeLimited ? row("หมายเหตุ", "ลดขนาดให้ Margin ไม่เกิน " + LOCK.marginShare * 100 + "% ของทุน") : "") +
+        (g.sizeLimited ? row("หมายเหตุ", "ลดขนาดให้ Margin ไม่เกิน " + fmt(marginCap() * 100, 0) + "% ของทุน") : "") +
         sec("ผลลัพธ์ถ้าถูกทาง / ผิดทาง") + outcomes +
         sec(trend ? "ความมั่นใจ · สถิติไม้ของระบบ (walk-forward " + trendPeriod() + ")" : "ความมั่นใจ · สถิติไม้แบบนี้ของ " + coin) + conf + "</div>" +
         '<small class="muted">ความมั่นใจคือสถิติของไม้ลักษณะเดียวกันในช่วงทดสอบ ไม่ใช่การรับประกันไม้นี้ · ผลลัพธ์คิดจากขนาดไม้นี้ รวมค่าธรรมเนียมโดยประมาณ</small>' +
@@ -2446,7 +2467,7 @@
         if (document.activeElement !== $("riskIn")) $("riskIn").value = String(+rp.toFixed(2));
       };
       $("smCap").addEventListener("change", function () { setTimeout(ddPaint, 0); });
-      // Risk per trade typed by the user (0.1-5% of the portfolio).
+      // Risk per trade typed by the user (0.1-10% of the portfolio).
       $("riskIn").onchange = function () {
         var v = parseFloat($("riskIn").value);
         if (!(v > 0)) { ddPaint(); return; }
@@ -2492,7 +2513,11 @@
       $("menuBtn").onclick = function () { show(!document.body.classList.contains("simple")); };
       $("smScan").onclick = function () { scan(); };
       $("smCap").addEventListener("change", function () {
-        $("pfCapital").value = $("smCap").value;
+        var v = parseFloat($("smCap").value);
+        if (!(v > 0)) { $("smCap").value = money(); return; }
+        $("pfCapital").value = String(v);
+        try { localStorage.setItem("pfCapital", String(v)); } catch (e) { /* the value still applies this session */ }
+        $("pfCapital").dispatchEvent(new Event("input"));
         $("pfCapital").dispatchEvent(new Event("change"));
         draw();
       });
@@ -2603,9 +2628,9 @@
     var balance = plan.balance / fx, riskUsdt = balance * riskPct / 100, riskTarget = riskUsdt, stopFrac = dist / entry;
     var qty = riskUsdt / (dist + cost * entry), notional;
     var levLiq = Math.max(1, Math.floor(1 / (1.5 * stopFrac + FUT.mmrSafe))), rec = Math.min(levLiq, lev), sizeLimited = false;
-    if (qty * entry / rec > LOCK.marginShare * balance) {
+    if (qty * entry / rec > marginCap() * balance) {
       sizeLimited = true;
-      qty = LOCK.marginShare * balance * rec / entry;
+      qty = marginCap() * balance * rec / entry;
     }
     qty = toGrid(qty, rule.step, "floor");
     notional = qty * entry; riskUsdt = qty * (dist + cost * entry);

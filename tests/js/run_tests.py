@@ -224,8 +224,10 @@ def main():
           "a held card's join box hidden below Binance's minimum really leaves the screen (.follow sets display after .hidden)")
     rr = run(page, "riskin", {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "riskIn": 2}, bg=False)
     check(rr["riskNow"] == "2" and "เสี่ยง 2" in rr["ddOut"] and "เกินช่วงที่ทดสอบ" in rr["ddOut"], "capital page: risk per trade typed by the user (2%), with the test result beyond 1% (" + rr["ddOut"][:160] + ")")
+    rc = run(page, "capsave", {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "smCap": 2500}, bg=False)
+    check(rc["capStored"] == "2500", "capital typed on the capital page is saved, so the app opens with the last value (was lost: only 'input' saved it) (" + str(rc["capStored"]) + ")")
     rx = run(page, "riskmax", {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "riskIn": 50}, bg=False)
-    check(rx["riskNow"] == "5", "a typed risk above 5% is held at 5%")
+    check(rx["riskNow"] == "10", "a typed risk above 10% is held at 10%")
     so = r["simOut"]
     check("ตามสัญญาณ" in so and "+ เพิ่มไม้ที่ +2R" in so and "ลง Margin 10% ของทุนทุกไม้" in so and "ลง Margin 10%/ไม้ เหลือ" in so and "ทุน 100,000 ฿" in so and so.count(" ฿") >= 3 and "ลงลึกสุด −" in so, "capital page: backtest of the money left, with and without adding (" + so[:160] + ")")
     check(re.search(r"SOL ?[+−][\d,]+ ฿ ?ROE [+−][\d.]+% · x\d+", r["smMain"]), "a held position shows its PNL in baht first, Binance-style")
@@ -352,6 +354,7 @@ def main():
     check(("เข้าตามได้" in s) or ("ไม่แนะนำให้เข้าตาม" in s) or ("ยังไม่มีผลทดสอบการเข้าตาม" in s) or ("ผลทดสอบไม่ชัดว่ากำไร" in s), "a position 0.2R from its entry: the late-entry test decides")
     check("ผลทดสอบบวกน้อย" not in s, "joining late is offered only where the test was clearly profitable, never 'small and unclear'")
     check("ตัดขาดทุน (SL)" in s and "TP1" in s, "each open position has its SL/TP")
+    check(r["ladders"] >= 2 and "▶ ตอนนี้" in s and "ตัดขาดทุน SL" in s and "ขายกำไร TP1" in s, "price ladder on every card: TP1, entry, SL top to bottom with baht, and where the price is now")
     check(len(r["joinShown"]) == 2 and "ทำตามนี้ใน Binance" in r["joinShown"][0] and "Buy / Long" in r["joinShown"][0] and r["joinShown"][1] == "" and "ไม่ต้องเข้าแล้ว รอสัญญาณใหม่" in s,
           "novice view: a followable held trade shows Binance steps (Buy/Long, qty, SL/TP); one too late shows only 'no need to enter, wait' (" + str([x[:40] for x in r["joinShown"]]) + ")")
     check("เข้าไม้นี้แล้ว? ถือไว้ ไม่ต้องทำอะไร" in s and "ยังเข้าตามได้" in s and ("เลยเวลาเข้า · ไม่ต้องเข้า" in s or "ราคาวิ่งไปแล้ว · ไม่ต้องเข้า" in s),
