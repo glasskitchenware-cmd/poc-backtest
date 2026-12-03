@@ -203,7 +203,7 @@
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.10";
+  var APP_VERSION = "9.11";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1491,7 +1491,7 @@
     }
     // The status line and the live price line every live card carries.
     function liveHead(sym, p0) {
-      return '<div class="live-row"><span class="chip" data-st>…</span><span class="chip hidden" data-ex></span><span class="live-px">ตอนนี้ <b data-now="' + sym + '">' + price(p0) + '</b> <small data-off></small></span></div>' +
+      return '<div class="live-row"><span class="chip" data-st>…</span><span class="hidden" data-st0></span><span class="chip hidden" data-ex></span><span class="live-px">ตอนนี้ <b data-now="' + sym + '">' + price(p0) + '</b> <small data-off></small><small class="hidden" data-off0></small></span></div>' +
         '<p class="fine live-why" data-why></p><p class="odds" data-odds></p><details class="fit"><summary data-fit>…</summary><ul class="fit-list" data-fitlist></ul></details>';
     }
     // One position the system holds: live move and R, its levels and exit, and whether to join it now. Chart on request.
@@ -1503,7 +1503,7 @@
       var p = live ? it.now : lvl, qty = money() / fx * trendRiskPct() / 100 / k, dist = Math.abs(p - it.stop);
       var lev = Math.max(1, Math.min(20, Math.floor(1 / (1.5 * dist / p + FUT.mmrSafe)))), margin = qty * p / lev * fx, loss = qty * dist * fx;
       if (reached && !live) return '<p class="add-line muted">เลยจุดเพิ่มไม้แล้ว (+2R ที่ ' + price(lvl) + ")</p>";
-      if (!live) return '<p class="add-line">เพิ่มไม้ที่ <b>' + price(lvl) + "</b> (+2R) · ขนาด " + qtyTxt(qty) + " " + coin + " · SL เดิม</p>";
+      if (!live) return '<p class="add-line">เพิ่มไม้ที่ <b>' + price(lvl) + "</b> (+2R): ถ้าราคา" + (it.dir > 0 ? "ขึ้น" : "ลง") + "ถึงตรงนี้ เพิ่มได้อีก " + qtyTxt(qty) + " " + coin + " · SL เดิม (แอปจะบอก)</p>";
       return '<div class="callout ok sm add-now">' + ic("check") + "<span><b>เพิ่มไม้ได้ตอนนี้</b> · " + (it.dir > 0 ? "LONG" : "SHORT") + " " + qtyTxt(qty) + " " + coin + " ≈ " + price(p) +
         " · SL เดิม " + price(it.stop) + " · ลงเงิน " + fmt(margin, 0) + " ฿ (x" + lev + ") · ถ้าโดน SL −" + fmt(loss, 0) + " ฿</span></div>";
     }
@@ -1520,19 +1520,24 @@
       var pnl = base * (rz + left * it.dir * (it.now - it.entry) / k), lev = levFor(it.entry, k), mg = base * it.entry / k / lev;
       return '<div class="card hold ' + (long ? "l" : "s") + '" id="' + hid + '"><div class="card-hd">' + sidePill(it.dir) + ' <b class="sym">' + coin + '</b> <b class="big ' + tone(pnl) + '" data-livepos="' + r.symbol +
           '" data-e="' + it.entry + '" data-d="' + it.dir + '" data-k="' + k + '" data-big="1" data-base="' + base + '" data-rz="' + rz + '" data-left="' + left + '" data-mg="' + mg + '" data-lev="' + lev + '">' + bahtPnl(pnl, mg, lev) + "</b></div>" + liveHead(r.symbol, it.now) +
-        '<div class="facts">' + fact("ระบบเข้า " + thai(it.entryTime).slice(0, 5) + " " + thai(it.entryTime).slice(9, 14), price(it.entry)) +
-          fact("Stop Loss", '<span class="down">' + price(it.stop) + '</span><small data-dsl></small>') +
-          (tp ? fact(tp.label + (done ? " (TP" + done + " ขายแล้ว)" : ""), '<span class="up">' + price(tp.price) + '</span><small data-dtp></small>')
-            : it.tpLevels.length ? fact("TP", "ขายครบแล้ว") : fact("TP", "ไม่ตั้ง")) +
-          fact(it.locks ? "TP เลื่อน (ปิดแท่ง)" : "จุดออก (ปิดแท่ง)", it.exitOn ? price(it.exitLevel) : "—") + "</div>" +
+        '<div class="facts">' + fact("ราคาเข้า · " + thai(it.entryTime).slice(0, 5) + " " + thai(it.entryTime).slice(9, 14), price(it.entry)) +
+          fact("ตัดขาดทุน (SL)", '<span class="down">' + price(it.stop) + '</span><small data-dsl></small>') +
+          (tp ? fact("ขายกำไร " + tp.label + (done ? " (TP" + done + " ขายแล้ว)" : ""), '<span class="up">' + price(tp.price) + '</span><small data-dtp></small>')
+            : it.tpLevels.length ? fact("ขายกำไร", "ขายครบแล้ว") : fact("ขายกำไร", "รอแอปแจ้งปิด")) +
+          (it.exitOn ? fact("แอปสั่งปิด ถ้าแท่ง 4 ชม. ปิด" + (long ? "ต่ำกว่า" : "เหนือ"), price(it.exitLevel)) : "") + "</div>" +
         '<p class="fine">' + exitText(it) + " · ถ้าถืออยู่: ถือต่อ ห้ามเลื่อน SL</p>" +
-        (j.order ? '<div class="follow join-order">' + ic("check") + '<div><b data-jhead>ถ้ายังไม่ได้เข้า</b> ที่ราคาตลาด ≈ <span data-now="' + r.symbol + '">' + price(it.now) + "</span> · SL " +
-            price(j.order.stop) + (tp ? " · " + tp.label + " " + price(tp.price) : " · ส่วนที่เหลือออกตามจุดออก") + " · x" + j.order.lev + ' · <span data-q>' + qtyTxt(z.qty) + "</span> " + coin +
-            ' · Margin ≈ <span data-m>' + fmt(z.marginB, 0) + '</span> ฿ · เสี่ยง <span data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</span>" + (j.order.minSize ? " (ขนาดขั้นต่ำ Binance)" : "") +
+        '<div class="hold-help"><b>เข้าไม้นี้แล้ว?</b> ถือไว้ ไม่ต้องทำอะไร · SL ใน Binance ต้องอยู่ที่ <b>' + price(it.stop) + "</b> · แอปจะเด้งบอกเมื่อต้องปิด</div>" +
+        (j.order ? '<div class="follow join-order">' + ic("check") + '<div><b>ยังไม่ได้เข้า? เข้าตามได้ ทำตามนี้ใน Binance</b>' +
+            '<ol class="steps"><li>Futures → <b>' + coin + "USDT</b> · ตั้ง <b>Isolated x" + j.order.lev + "</b></li>" +
+            "<li>กด <b class=\"" + (long ? "up\">Buy / Long" : "down\">Sell / Short") + "</b> แบบ Market จำนวน <b data-q>" + qtyTxt(z.qty) + "</b> " + coin + " (ใช้เงิน ≈ <b data-m>" + fmt(z.marginB, 0) + "</b> ฿)</li>" +
+            "<li>ตั้ง SL <b>" + price(j.order.stop) + "</b>" + (tp ? " · TP <b>" + price(tp.price) + "</b> ขาย " + fracTxt(tp.frac || 0.5) : "") + "</li>" +
+            '<li>ถ้าโดน SL เสีย <b class="down" data-rb2>−' + fmt(z.lossB, 0) + " ฿</b> · ที่เหลือรอแอปเด้งปิด</li></ol>" +
+            '<span class="hidden"><b data-jhead>ถ้ายังไม่ได้เข้า</b> ที่ราคาตลาด ≈ <span data-now="' + r.symbol + '">' + price(it.now) + "</span> · x" + j.order.lev + " · เสี่ยง <span data-rk>" + fmt(z.lossB / cap * 100, 2) + "%</span>" + (j.order.minSize ? " (ขนาดขั้นต่ำ Binance)" : "") +
             marginNote(z.marginB) + (j.ev ? "<small>ทดสอบเข้าช้า " + j.ev.bars + " แท่ง (2023–2026 · R นับจากราคาที่เข้าช้าเอง): " + j.ev.n + " ไม้ · ชนะ " + j.ev.win + "% · เฉลี่ย " + fmt(j.ev.avgR, 2, true) +
               "R" + (j.ev.avgRCI ? " (ช่วง 95% " + fmt(j.ev.avgRCI[0], 2, true) + " ถึง " + fmt(j.ev.avgRCI[1], 2, true) + ")" : "") + "</small>" : "") +
-            (j.ok ? "" : '<small class="yel">' + esc(j.html) + "</small>") + "</div></div>"
-          : '<div class="follow no join-no">' + ic("minus") + "<div><b>ถ้ายังไม่ได้เข้า</b> <span data-jno>" + j.html + "</span></div></div>") +
+            (j.ok ? "" : '<small class="yel">' + esc(j.html) + "</small>") + "</span></div></div>" +
+            '<div class="follow no join-wait hidden">' + ic("minus") + "<div><b>ยังไม่ได้เข้า?</b> ไม่ต้องเข้าแล้ว รอสัญญาณใหม่</div></div>"
+          : '<div class="follow no join-no">' + ic("minus") + "<div><b>ยังไม่ได้เข้า?</b> <span data-jno>" + j.html + "</span></div></div>") +
         addBox(it, r, k) + moodLine(r.symbol, it.dir) +
         '<details class="more-chart" data-draw="hold:' + i + '"><summary>กราฟ</summary><div id="smHold' + i + '" class="sm-chart" style="height:220px;margin-top:6px"></div></details></div>';
     }
@@ -1656,7 +1661,11 @@
           fact("ขนาด", '<span data-q>' + qtyTxt(z.qty) + "</span><small>" + coin + "</small>") +
           fact("ถ้าโดน SL", '<span class="down" data-rb>≈ ' + fmt(z.lossB, 0) + ' บาท</span><small data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</small>") +
           fact("เข้าภายใน", thai(g.expires).slice(9, 14) + " น.") + "</div>" +
-        '<p class="fine">Isolated x' + g.lev + " · เข้าภายใน " + thai(g.expires).slice(9, 14) + " น. · ตั้ง SL ใน Binance ทันที · ที่เหลือปิดเมื่อแอปเด้ง \"ปิดไม้\"</p>" + marginNote(z.marginB) +
+        '<div class="howto"><b>ทำตามนี้ใน Binance</b><ol class="steps"><li>Futures → <b>' + coin + "USDT</b> · ตั้ง <b>Isolated x" + g.lev + "</b></li>" +
+          "<li>กด <b class=\"" + (long ? "up\">Buy / Long" : "down\">Sell / Short") + "</b> แบบ Market จำนวน <b data-q2>" + qtyTxt(z.qty) + "</b> " + coin + " ภายใน " + thai(g.expires).slice(9, 14) + " น.</li>" +
+          "<li>ตั้ง SL <b>" + price(g.stop) + "</b>" + (tp1 ? " · TP <b>" + price(tp1.price) + "</b> ขาย " + fracTxt(tp1.frac) : "") + " ทันที</li>" +
+          "<li>ที่เหลือถือไว้ แอปจะเด้ง \"ปิดไม้\" เมื่อต้องปิด</li></ol></div>" +
+        '<p class="fine hidden">Isolated x' + g.lev + " · เข้าภายใน " + thai(g.expires).slice(9, 14) + " น. · ตั้ง SL ใน Binance ทันที · ที่เหลือปิดเมื่อแอปเด้ง \"ปิดไม้\"</p>" + marginNote(z.marginB) +
         '<details class="card-more"><summary>ความเสี่ยงของไม้นี้ · ข่าว</summary>' + riskBox(g, z, v) + moodLine(r.symbol, g.dir) +
           '<p class="fine">' + (g.minSize ? "ขนาดขั้นต่ำของ Binance" : "ขนาดคิดจากราคาตอนนี้ ให้เสี่ยงเท่าเดิมถึง SL") + "</p></details>" +
         '<details class="more-chart" data-draw="sig:' + i + '"><summary>รายละเอียดทั้งหมด + กราฟ</summary>' + tradeSheet(r, g, z, TREND.tf, i) + "</details></div>";
@@ -2240,7 +2249,16 @@
         var sim = c.kind === "hold" ? "ระบบจำลองกำลังถือสถานะ" : "สัญญาณเลยจุดเข้าแล้ว";
         var chip = { follow: c.kind === "hold" ? "ระบบจำลองถืออยู่ · ราคายังใกล้จุดเข้า" : st.why === "window" ? "VALID SIGNAL" : "VALID SIGNAL · เข้าช้า",
           hold: st.why === "tp" ? sim + " · ขาย TP1 แล้ว" : st.why === "far" ? sim + " · อย่าไล่ราคา" : sim + " · หมดเวลาเข้า", ended: "จบสัญญาณ · แตะ SL" }[st.g];
-        set("[data-st]", chip, "chip " + { follow: "good", hold: "warn", ended: "bad" }[st.g]);
+        // Plain words for someone who has never traded; the technical label stays in the page (hidden) for the record.
+        var plain = { follow: c.kind === "hold" ? "ยังเข้าตามได้" : st.why === "window" ? "เข้าได้ตอนนี้" : "เข้าได้ (ช้าเล็กน้อย)",
+          hold: st.why === "tp" ? "ขายกำไรรอบแรกแล้ว · ไม่ต้องเข้า" : st.why === "far" ? "ราคาวิ่งไปแล้ว · ไม่ต้องเข้า" : "เลยเวลาเข้า · ไม่ต้องเข้า", ended: "จบแล้ว · โดน SL" }[st.g];
+        set("[data-st]", plain, "chip " + { follow: "good", hold: "warn", ended: "bad" }[st.g]);
+        set("[data-st0]", chip);
+        if (c.kind === "hold") {
+          var canJoin = st.g === "follow" && c.order && !(zz && zz.blocked), jo3 = q(".join-order"), jw = q(".join-wait");
+          if (jo3) jo3.classList.toggle("hidden", !canJoin);
+          if (jw) jw.classList.toggle("hidden", canJoin || st.g === "ended");
+        }
         var mini = document.querySelector('[data-mini="' + id + '"]');
         if (mini) {
           mini.classList.toggle("hidden", st.g !== "follow");
@@ -2249,7 +2267,8 @@
           mx.textContent = ex || ""; mx.className = "chip " + (!ex ? "hidden" : ex === "TRADEABLE" ? "good" : "bad");
         }
         set("[data-ex]", ex || "", "chip " + (st.g !== "follow" || !ex ? "hidden" : ex === "TRADEABLE" ? "good" : "bad"));
-        set("[data-off]", "(" + fmt(c.dir * (p / c.e - 1) * 100, 2, true) + "% · " + fmt(st.off, 2, true) + "R จากจุดเข้า)", tone(Math.round(st.off * 100) / 100));
+        set("[data-off]", "(" + fmt(c.dir * (p / c.e - 1) * 100, 2, true) + "% จากจุดเข้า)", tone(Math.round(st.off * 100) / 100));
+        set("[data-off0]", fmt(st.off, 2, true) + "R จากจุดเข้า");
         var left = c.until - now, mm = function (ms) { var t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); };
         set("[data-why]", {
           window: "เหลือเวลาเข้า " + mm(left) + " นาที (ถึง " + thai(c.until).slice(9, 14) + " น.) · ตามได้ถ้าราคาห่างจุดเข้าไม่เกิน 0.5R",
@@ -2291,11 +2310,9 @@
         if (c.tp) set("[data-dtp]", "อีก " + pc(c.tp));
         if (st.g !== "ended" && c.order && zz && zz.blocked) {
           ["[data-q]", "[data-m]", "[data-rk]"].forEach(function (sel) { set(sel, "—"); }); set("[data-rb]", "NO TRADE"); set("[data-rb2]", "NO TRADE");
-          if (c.kind === "hold") { var jo = el.querySelector(".join-order"); if (jo) jo.classList.add("hidden"); }
         } else if (st.g !== "ended" && c.order) {
-          if (c.kind === "hold") { var jo2 = el.querySelector(".join-order"); if (jo2) jo2.classList.remove("hidden"); }
           var z = zz, cap = money();
-          set("[data-q]", qtyTxt(z.qty)); set("[data-m]", fmt(z.marginB, 0)); set("[data-rk]", fmt(z.lossB / cap * 100, 2) + "%"); set("[data-rb]", "≈ " + fmt(z.lossB, 0) + " บาท");
+          set("[data-q]", qtyTxt(z.qty)); set("[data-q2]", qtyTxt(z.qty)); set("[data-m]", fmt(z.marginB, 0)); set("[data-rk]", fmt(z.lossB / cap * 100, 2) + "%"); set("[data-rb]", "≈ " + fmt(z.lossB, 0) + " บาท");
           set("[data-rb2]", "−" + fmt(z.lossB, 0) + " ฿");
         }
         set("[data-jhead]", zz && zz.blocked ? "NO TRADE · " + zz.exec : st.g === "follow" ? "ครบองค์ประกอบ · เข้าตามได้" : "ถ้าจะเข้าเอง (ครบ " + met + "/" + items.length + " · ดูข้อที่ขาดด้านบน)");

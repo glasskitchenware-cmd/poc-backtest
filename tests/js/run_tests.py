@@ -220,7 +220,6 @@ def main():
     for dd, want in ((10, "0.1"), (20, "0.25"), (30, "0.45"), (50, "0.85")):
         rd = run(page, "dd" + str(dd), {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "ddSel": dd}, bg=False)
         check(rd["riskNow"] == want and "เสี่ยง " + want.rstrip("0") in rd["ddOut"].replace("0.10", "0.1"), f"portfolio may fall {dd}% -> risk {want}% per trade ({rd['ddOut']})")
-    check(any(x for x in r["joinShown"]), "a held card's join box stays on screen when the order can be placed (" + str(len(r["joinShown"])) + " boxes)")
     check(".follow.hidden{display:none}" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read(),
           "a held card's join box hidden below Binance's minimum really leaves the screen (.follow sets display after .hidden)")
     rr = run(page, "riskin", {"storage": h4, "capital": 100_000, "trendForce": {}, "clickTf": "4h", "waitMs": 12000, "justClosed": 14_400_000, "riskIn": 2}, bg=False)
@@ -275,7 +274,7 @@ def main():
     follow = r["sig"].split("จบสัญญาณแล้ว", 1)[0]
     check("เข้า LONG BTC x" in follow and "เข้า SHORT ETH x" in follow and "BTCUSDT Perp" in follow and r["acts"] == ["card act l st-follow", "card act s st-follow"],
           "can follow now: one order card per signal (BTC LONG, ETH SHORT), the full sheet folded inside")
-    check("เหลือเวลาเข้า 13:" in follow and re.search(r"\(ถึง \d\d:15 น\.\)", follow) and re.search(r"ตอนนี้ [\d,.]+ \([+-]0\.00% · [+-]0\.00R จากจุดเข้า\)", follow),
+    check("เหลือเวลาเข้า 13:" in follow and re.search(r"\(ถึง \d\d:15 น\.\)", follow) and re.search(r"ตอนนี้ [\d,.]+ \([+-]0\.00% จากจุดเข้า\)", follow) and "ทำตามนี้ใน Binance" in follow and "Isolated x" in follow,
           "live: entry countdown and the price against the entry, every second")
     check(r["navPanes"] == ["sig", "res", "more"], "v9: a bottom bar with three pages (signals, history, capital)")
     hm = r["home"]
@@ -352,7 +351,11 @@ def main():
           "a position already +1R away: still an order to join at the market, with how complete the rule is (8/10) and what is missing")
     check(("เข้าตามได้" in s) or ("ไม่แนะนำให้เข้าตาม" in s) or ("ยังไม่มีผลทดสอบการเข้าตาม" in s) or ("ผลทดสอบไม่ชัดว่ากำไร" in s), "a position 0.2R from its entry: the late-entry test decides")
     check("ผลทดสอบบวกน้อย" not in s, "joining late is offered only where the test was clearly profitable, never 'small and unclear'")
-    check("Stop Loss" in s and "TP1" in s, "each open position has its SL/TP")
+    check("ตัดขาดทุน (SL)" in s and "TP1" in s, "each open position has its SL/TP")
+    check(len(r["joinShown"]) == 2 and "ทำตามนี้ใน Binance" in r["joinShown"][0] and "Buy / Long" in r["joinShown"][0] and r["joinShown"][1] == "" and "ไม่ต้องเข้าแล้ว รอสัญญาณใหม่" in s,
+          "novice view: a followable held trade shows Binance steps (Buy/Long, qty, SL/TP); one too late shows only 'no need to enter, wait' (" + str([x[:40] for x in r["joinShown"]]) + ")")
+    check("เข้าไม้นี้แล้ว? ถือไว้ ไม่ต้องทำอะไร" in s and "ยังเข้าตามได้" in s and ("เลยเวลาเข้า · ไม่ต้องเข้า" in s or "ราคาวิ่งไปแล้ว · ไม่ต้องเข้า" in s),
+          "novice view: plain status words and what to do if already in")
 
     # Live statuses: the price touches the system's SL in the 4-hour bar now forming -> ended; it runs past 0.5R -> too late;
     # 20 minutes after the close a new signal is still followable while the price is within 0.5R (the test of joining late).
