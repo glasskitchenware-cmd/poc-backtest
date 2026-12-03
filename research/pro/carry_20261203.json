@@ -1,0 +1,368 @@
+{
+ "generated": "2026-12-03",
+ "coins": {
+  "base": 12,
+  "unseen": 25
+ },
+ "candidates": [
+  {
+   "id": "always",
+   "L": 0,
+   "T": -1000000000
+  },
+  {
+   "id": "L3T10",
+   "L": 3,
+   "T": 10
+  },
+  {
+   "id": "L3T20",
+   "L": 3,
+   "T": 20
+  },
+  {
+   "id": "L3T30",
+   "L": 3,
+   "T": 30
+  },
+  {
+   "id": "L7T10",
+   "L": 7,
+   "T": 10
+  },
+  {
+   "id": "L7T20",
+   "L": 7,
+   "T": 20
+  },
+  {
+   "id": "L7T30",
+   "L": 7,
+   "T": 30
+  }
+ ],
+ "sets": {
+  "train": [
+   {
+    "id": "always",
+    "port": {
+     "coins": 12,
+     "cagr": 7.4,
+     "maxDD": 6.79,
+     "worstMonth": -3.38,
+     "inMarket": 99.9,
+     "mar": 1.09
+    }
+   },
+   {
+    "id": "L3T10",
+    "port": {
+     "coins": 12,
+     "cagr": 10.25,
+     "maxDD": 1.12,
+     "worstMonth": -0.29,
+     "inMarket": 56,
+     "mar": 9.19
+    }
+   },
+   {
+    "id": "L3T20",
+    "port": {
+     "coins": 12,
+     "cagr": 10.62,
+     "maxDD": 0.48,
+     "worstMonth": -0.09,
+     "inMarket": 34.8,
+     "mar": 21.9
+    }
+   },
+   {
+    "id": "L3T30",
+    "port": {
+     "coins": 12,
+     "cagr": 8.9,
+     "maxDD": 0.42,
+     "worstMonth": -0.14,
+     "inMarket": 23.9,
+     "mar": 21.16
+    }
+   },
+   {
+    "id": "L7T10",
+    "port": {
+     "coins": 12,
+     "cagr": 10.98,
+     "maxDD": 0.83,
+     "worstMonth": -0.44,
+     "inMarket": 53.4,
+     "mar": 13.22
+    }
+   },
+   {
+    "id": "L7T20",
+    "port": {
+     "coins": 12,
+     "cagr": 10.39,
+     "maxDD": 0.58,
+     "worstMonth": -0.4,
+     "inMarket": 34.7,
+     "mar": 17.77
+    }
+   },
+   {
+    "id": "L7T30",
+    "port": {
+     "coins": 12,
+     "cagr": 9.03,
+     "maxDD": 0.54,
+     "worstMonth": -0.25,
+     "inMarket": 25.4,
+     "mar": 16.73
+    }
+   }
+  ],
+  "test": [
+   {
+    "id": "always",
+    "port": {
+     "coins": 12,
+     "cagr": 1.95,
+     "maxDD": 1.68,
+     "worstMonth": -0.46,
+     "inMarket": 99.9,
+     "mar": 1.16
+    }
+   },
+   {
+    "id": "L3T10",
+    "port": {
+     "coins": 12,
+     "cagr": 1.29,
+     "maxDD": 1.51,
+     "worstMonth": -0.27,
+     "inMarket": 35,
+     "mar": 0.86
+    }
+   },
+   {
+    "id": "L3T20",
+    "port": {
+     "coins": 12,
+     "cagr": 1.51,
+     "maxDD": 0.28,
+     "worstMonth": -0.03,
+     "inMarket": 12.2,
+     "mar": 5.41
+    }
+   },
+   {
+    "id": "L3T30",
+    "port": {
+     "coins": 12,
+     "cagr": 0.75,
+     "maxDD": 0.21,
+     "worstMonth": -0.08,
+     "inMarket": 4.2,
+     "mar": 3.64
+    }
+   },
+   {
+    "id": "L7T10",
+    "port": {
+     "coins": 12,
+     "cagr": 2.03,
+     "maxDD": 0.3,
+     "worstMonth": -0.13,
+     "inMarket": 32.3,
+     "mar": 6.68
+    }
+   },
+   {
+    "id": "L7T20",
+    "port": {
+     "coins": 12,
+     "cagr": 1.43,
+     "maxDD": 0.27,
+     "worstMonth": 0,
+     "inMarket": 10.9,
+     "mar": 5.32
+    }
+   },
+   {
+    "id": "L7T30",
+    "port": {
+     "coins": 12,
+     "cagr": 0.71,
+     "maxDD": 0.17,
+     "worstMonth": 0,
+     "inMarket": 4,
+     "mar": 4.27
+    }
+   }
+  ],
+  "unseen": [
+   {
+    "id": "always",
+    "port": {
+     "coins": 25,
+     "cagr": 3,
+     "maxDD": 6.1,
+     "worstMonth": -1.2,
+     "inMarket": 99.9,
+     "mar": 0.49
+    }
+   },
+   {
+    "id": "L3T10",
+    "port": {
+     "coins": 25,
+     "cagr": 4.25,
+     "maxDD": 2,
+     "worstMonth": -0.25,
+     "inMarket": 48.9,
+     "mar": 2.13
+    }
+   },
+   {
+    "id": "L3T20",
+    "port": {
+     "coins": 25,
+     "cagr": 4.66,
+     "maxDD": 0.59,
+     "worstMonth": -0.24,
+     "inMarket": 21.2,
+     "mar": 7.95
+    }
+   },
+   {
+    "id": "L3T30",
+    "port": {
+     "coins": 25,
+     "cagr": 3.6,
+     "maxDD": 0.69,
+     "worstMonth": -0.58,
+     "inMarket": 11.2,
+     "mar": 5.24
+    }
+   },
+   {
+    "id": "L7T10",
+    "port": {
+     "coins": 25,
+     "cagr": 4.97,
+     "maxDD": 0.73,
+     "worstMonth": -0.19,
+     "inMarket": 45.2,
+     "mar": 6.8
+    }
+   },
+   {
+    "id": "L7T20",
+    "port": {
+     "coins": 25,
+     "cagr": 4.52,
+     "maxDD": 0.68,
+     "worstMonth": -0.29,
+     "inMarket": 20,
+     "mar": 6.64
+    }
+   },
+   {
+    "id": "L7T30",
+    "port": {
+     "coins": 25,
+     "cagr": 3.73,
+     "maxDD": 0.66,
+     "worstMonth": -0.34,
+     "inMarket": 12.1,
+     "mar": 5.64
+    }
+   }
+  ],
+  "recent12m": [
+   {
+    "id": "always",
+    "port": {
+     "coins": 12,
+     "cagr": -1.4,
+     "maxDD": 1.76,
+     "worstMonth": -0.54,
+     "inMarket": 99.7,
+     "mar": -0.79
+    }
+   },
+   {
+    "id": "L3T10",
+    "port": {
+     "coins": 12,
+     "cagr": -0.63,
+     "maxDD": 0.65,
+     "worstMonth": -0.19,
+     "inMarket": 6.8,
+     "mar": -0.97
+    }
+   },
+   {
+    "id": "L3T20",
+    "port": {
+     "coins": 12,
+     "cagr": 0,
+     "maxDD": 0,
+     "worstMonth": 0,
+     "inMarket": 0,
+     "mar": null
+    }
+   },
+   {
+    "id": "L3T30",
+    "port": {
+     "coins": 12,
+     "cagr": 0,
+     "maxDD": 0,
+     "worstMonth": 0,
+     "inMarket": 0,
+     "mar": null
+    }
+   },
+   {
+    "id": "L7T10",
+    "port": {
+     "coins": 12,
+     "cagr": -0.19,
+     "maxDD": 0.2,
+     "worstMonth": -0.13,
+     "inMarket": 2.8,
+     "mar": -0.91
+    }
+   },
+   {
+    "id": "L7T20",
+    "port": {
+     "coins": 12,
+     "cagr": 0,
+     "maxDD": 0,
+     "worstMonth": 0,
+     "inMarket": 0,
+     "mar": null
+    }
+   },
+   {
+    "id": "L7T30",
+    "port": {
+     "coins": 12,
+     "cagr": 0,
+     "maxDD": 0,
+     "worstMonth": 0,
+     "inMarket": 0,
+     "mar": null
+    }
+   }
+  ]
+ },
+ "chosen": "L3T20",
+ "checks": {
+  "test": false,
+  "unseen": true
+ },
+ "adopt": false
+}

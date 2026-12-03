@@ -336,3 +336,17 @@ Protocol fixed before the run (research/course/confluence.js, commit d170cc0): h
 | 4h slow | 736 | 42.4% | -0.088 | 0.84 | 677 | 40.8% | -0.095 | 0.84 | 31.4% |
 
 Gate (chosen variant, holdout): PF 0.715 FAIL, both halves lost (-115.3R / -80.1R) FAIL, positive months 22.9% FAIL, max DD 39.9% at 0.25% FAIL, 2x costs -0.316R/trade FAIL. **Not passed.** Every variant lost before costs were doubled, on every timeframe, in both periods. The chart keeps the course's tools (Fib, POC, candle patterns) as a reading aid only; the app's signal stays Trend 4H. Raw result: research/course/confluence_20261201.json.
+
+## How trading firms make money, tested (3 Dec 2026)
+
+Both protocols were fixed before the runs (research/pro/carry.js, research/whale/whale.js). Neither is added to the app.
+
+**Funding carry** (long spot + short perp, the hedge 75% of each coin's sleeve, costs on every entry, exit and
+rebalance). Chosen on 2020-2022: enter when the last 3 days of funding exceed 20% a year (CAGR 10.6%, max DD 0.5%).
+2023-2026 on the 12 coins: **1.5% a year** (gate: more than 3%) — fails. 25 unseen coins 2020-2026: 4.7% a year, DD 0.6%.
+Last 12 months: 0% (funding never got high enough to enter). Low risk, but the return is now below a bank deposit.
+
+**Trade like the big player** (6 variants: stop-hunt sweep, crowded-funding fade, both; 1h and 4h). Chosen on
+2020-2022: both_4h (avg −0.074R). 2023-2026: 282 trades, PF 1.10, avg +0.062R (95% −0.10 to +0.22), 2x costs −0.008R;
+unseen coins −0.10R — fails. Every sweep variant lost money on every set (−0.10 to −0.19R per trade, thousands of
+trades): entering the reversal after a sweep of the 20-bar high or low is a losing trade on these coins.
