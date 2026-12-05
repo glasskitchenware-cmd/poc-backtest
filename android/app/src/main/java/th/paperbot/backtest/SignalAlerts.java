@@ -178,10 +178,10 @@ final class SignalAlerts {
         if (!tp5.isEmpty()) b.append(" · TP ").append(tp1).append(" / ").append(tp2).append(" / ").append(tp5);
         else if (!tp1.isEmpty()) b.append(" · TP1 ").append(tp1);
         StringBuilder l2 = new StringBuilder();
-        String marginThb = item.optString("margin_thb", "");
-        if (!marginThb.isEmpty()) l2.append("ลงเงิน ").append(marginThb).append(" ฿");
+        String marginThb = item.optString("margin_thb", ""), cur = item.optString("cur", "฿");
+        if (!marginThb.isEmpty()) l2.append("ลงเงิน ").append(marginThb).append(" ").append(cur);
         String risk = item.optString("risk_thb", "");
-        if (!risk.isEmpty()) l2.append(l2.length() > 0 ? " · " : "").append("โดน SL −").append(risk).append(" ฿");
+        if (!risk.isEmpty()) l2.append(l2.length() > 0 ? " · " : "").append("โดน SL −").append(risk).append(" ").append(cur);
         if (expires > candle) l2.append(l2.length() > 0 ? " · " : "").append("เข้าภายใน ").append(bangkok(expires, "HH:mm")).append(" น.");
         if (l2.length() > 0) b.append("\n").append(l2);
         if (tp5.isEmpty()) b.append("\n").append(tp1.isEmpty() ? "ถือจนแอปแจ้งปิด" : "TP1 ขายบางส่วน · ที่เหลือถือจนแอปแจ้งปิด");

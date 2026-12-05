@@ -101,7 +101,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px}
 .mkt{display:grid;grid-template-columns:auto 1fr auto 56px;align-items:baseline;gap:4px 8px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.mkt b{font-size:15px}.mkt span{font-variant-numeric:tabular-nums;font-weight:600}.mkt small:last-child{text-align:right}
 a.mini{background:var(--deep);color:var(--yel);border-radius:8px;font-weight:600}
 body.simple #guideBar{display:none!important}body.simple main{padding-bottom:128px}body:not(.simple) #smNav{display:none}body.simple.coaching main{padding-bottom:200px}
-.sm-cap{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:var(--r);padding:10px 12px 10px 14px}.sm-cap label{margin:0;flex:1;color:var(--ink);font-size:14px;font-weight:600}.sm-cap label small{color:var(--muted);font-weight:400;margin-left:2px}.sm-cap input{width:128px;margin:0;text-align:right;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.sm-cap{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:var(--r);padding:10px 12px 10px 14px}.sm-cap label{margin:0;flex:1;color:var(--ink);font-size:14px;font-weight:600}.sm-cap label small{color:var(--muted);font-weight:400;margin-left:2px}.sm-cap select{width:auto;max-width:170px;margin:0;font-weight:700}.sm-cap input{width:128px;margin:0;text-align:right;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
 .sm-tf{display:flex;gap:6px;margin-top:10px}.sm-tf button{flex:1;margin:0;padding:8px 4px;font-size:13px;background:var(--deep);color:var(--muted)}.sm-tf button.on{background:var(--yel);color:#181a20}
 .sm-exp{margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(240,185,11,.12);border:1px solid var(--yel);color:var(--yel);font-weight:700;font-size:13px;text-align:center}
 .ev{margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:12.5px;background:var(--deep)}.ev.good{background:var(--up-bg)}.ev.bad{background:var(--down-bg)}
@@ -310,7 +310,8 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
   <div class="sm-pane" data-pane="more" id="paneMore">
     <div class="pane-hd">ทุน</div>
     <div class="card set-card">
-      <div class="sm-cap"><label for="smCap">ทุนเทรด <small>บาท</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
+      <div class="sm-cap"><label for="smCap">ทุนเทรด <small class="curw">บาท</small></label><input id="smCap" type="number" inputmode="decimal" min="0"></div>
+      <div class="sm-cap" style="margin-top:10px"><label for="curSel">สกุลเงิน <small>แสดงทุกจำนวนเงิน</small></label><select id="curSel"><option value="THB">บาท ฿</option><option value="USD">ดอลลาร์ $ (USDT)</option></select></div>
       <div class="sm-cap" style="margin-top:10px"><label for="riskIn">เสี่ยงต่อไม้ <small>% ของพอร์ต</small></label><input id="riskIn" type="number" inputmode="decimal" min="0.1" max="10" step="0.05"></div>
       <label class="hidden">ยอมให้พอร์ตลงได้สูงสุด
         <select id="ddSel"><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60% (สูงสุด)</option></select>
@@ -349,7 +350,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
 </section>
 <section>
   <h2>ตั้งค่า</h2>
-  <label for="pfCapital">เงินทุน (บาท)</label><input id="pfCapital" type="number" inputmode="decimal" value="1000">
+  <label for="pfCapital">เงินทุน (<span class="curw">บาท</span>)</label><input id="pfCapital" type="number" inputmode="decimal" value="1000">
   <details style="margin-top:12px"><summary>วันประกาศ FOMC (วันงดเข้าไม้)</summary>
     <textarea id="sgFomc" rows="4" style="width:100%;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px ui-monospace,monospace"></textarea>
     <button class="mini" id="sgFomcOk" type="button">ตรวจแล้ว ✓</button>
@@ -482,7 +483,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
   <div class="row">
     <div><label for="days">ช่วงข้อมูล</label>
       <select id="days"><option value="90">90 วัน</option><option value="180">180 วัน</option><option value="365">365 วัน</option><option value="730" selected>730 วัน (แนะนำ)</option></select></div>
-    <div><label for="capital">ทุน (บาท)</label><input id="capital" type="number" inputmode="decimal" value="10000" min="100"></div>
+    <div><label for="capital">ทุน (<span class="curw">บาท</span>)</label><input id="capital" type="number" inputmode="decimal" value="10000" min="100"></div>
   </div>
   <div class="row">
     <div><label for="fx">USDT/THB (ว่าง = ดึงจาก Bitkub)</label><input id="fx" type="number" inputmode="decimal" step="0.01" placeholder="อัตโนมัติ"></div>
@@ -528,7 +529,7 @@ body.simple .live-badge{bottom:calc(72px + env(safe-area-inset-bottom))}
   </section>
 
   <section>
-    <h2>มูลค่าพอร์ตช่วง Holdout (บาทเทียบเท่า)</h2>
+    <h2>มูลค่าพอร์ตช่วง Holdout (<span class="curw">บาท</span>เทียบเท่า)</h2>
     <div class="legend"><span><i style="background:#56d6b4"></i>บอท</span><span><i style="background:#86a9ff"></i>ซื้อถือ BTC/ETH 50%</span></div>
     <div id="equity" class="chart small"></div>
   </section>
@@ -1753,19 +1754,34 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     });
   }
 
+  // Display currency (setting on the capital page): THB, or USD. In USD mode the rate is 1, so every amount the app
+  // works out (sizes, margin, PnL, capital) is in USDT, which Binance futures use and which is shown as $.
+  function isUsd() { try { return localStorage.getItem("currency") === "USD"; } catch (e) { return false; } }
+  function cur() { return isUsd() ? "$" : "฿"; }
+  function curWord() { return isUsd() ? "USD" : "บาท"; }
+  function fxDefault() { return isUsd() ? 1 : 33; }
+  // The last real USDT/THB rate seen, for converting the capital when the currency is switched.
+  function fxLast() { var v = readNumber("fxLast", 33); return v > 1 ? v : 33; }
+  // A stored paper trade's PnL in the currency now shown: trades opened in USD mode carry fx 1.
+  function inNow(v, t) { var f = t.fx > 0 ? t.fx : 33; return isUsd() ? (f > 1 ? v / f : v) : (f === 1 ? v * fxLast() : v); }
+  function pnlNow(t) { return inNow(t.pnl, t); }
+  Array.prototype.forEach.call(document.querySelectorAll(".curw"), function (el) { el.textContent = curWord(); });
   function fetchFx() {
+    if (isUsd()) return Promise.resolve({ rate: 1, source: "แสดงเป็น USD (USDT)" });
     var manual = parseFloat($("fx").value);
     if (isFinite(manual) && manual > 0) return Promise.resolve({ rate: manual, source: "กรอกเอง" });
     return httpGet("https://api.bitkub.com/api/v3/market/ticker?sym=usdt_thb").then(JSON.parse).then(function (list) {
       var m = (list || []).filter(function (x) { return x && x.symbol === "USDT_THB"; });
       var rate = m.length === 1 ? parseFloat(m[0].last) : NaN;
       if (!(rate > 0)) throw new Error("bad");
+      try { localStorage.setItem("fxLast", String(rate)); } catch (e) {}
       return { rate: rate, source: "Bitkub ล่าสุด" };
     }).catch(function () {
       // Fallback: USD/THB reference rate; USDT usually trades near USD but is not guaranteed to.
       return httpGet("https://open.er-api.com/v6/latest/USD").then(JSON.parse).then(function (d) {
         var rate = d && d.result === "success" && d.rates ? parseFloat(d.rates.THB) : NaN;
         if (!(rate > 0)) throw new Error("bad");
+        try { localStorage.setItem("fxLast", String(rate)); } catch (e) {}
         return { rate: rate, source: "USD/THB จาก open.er-api.com ใช้แทน USDT/THB" };
       });
     }).catch(function () {
@@ -1791,7 +1807,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.13";
+  var APP_VERSION = "9.14";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -1843,10 +1859,10 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       ["Win rate", fmt(m.win_rate_pct, 1) + "%", "ช่วงเชื่อมั่น 95%: " + fmt(ci[0], 1) + "–" + fmt(ci[1], 1) + "%", "big"],
       ["ปิดสถานะ", fmt(m.trade_count, 0) + " ไม้", m.trade_count < 30 ? "น้อยกว่า 30 ไม้ ยังสรุปไม่ได้" : "ช่วง 20% ล่าสุดของข้อมูล", "big"],
       ["กำไรสุทธิ", '<span class="' + tone(m.return_pct) + '">' + fmt(m.return_pct, 2, true) + "%</span>",
-        fmt(m.net_profit * fx, 0, true) + " บาท หลังต้นทุน"],
+        fmt(m.net_profit * fx, 0, true) + " " + curWord() + " หลังต้นทุน"],
       ["Profit factor", fmt(m.profit_factor, 2), "กำไรรวม ÷ ขาดทุนรวม"],
       ["Max drawdown", fmt(m.max_drawdown_pct, 2) + "%", m.halted ? "หยุดเพราะถึงเกณฑ์ความเสี่ยง" : "จากจุดสูงสุด"],
-      ["เฉลี่ยต่อไม้", fmt(m.expectancy * fx, 2, true) + " ฿", "ถือ " + fmt(h.exposure_bar_pct, 1) + "% ของเวลา"]
+      ["เฉลี่ยต่อไม้", fmt(m.expectancy * fx, 2, true) + " " + cur(), "ถือ " + fmt(h.exposure_bar_pct, 1) + "% ของเวลา"]
     ];
     $("hero").innerHTML = cards.map(function (c) {
       return '<div class="stat ' + (c[3] || "") + '"><small>' + c[0] + "</small><b>" + c[1] + "</b><small>" + c[2] + "</small></div>";
@@ -1869,7 +1885,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     $("trades").innerHTML = h.trades.slice(-30).reverse().map(function (t) {
       return '<div class="trade"><div><b>' + t.symbol.replace("USDT", "") + "</b> " + thai(t.entry_time) + " → " + thai(t.exit_time) +
         '<br><small>' + (REASONS[t.reason] || esc(t.reason)) + " · เข้า " + fmt(t.entry_price, 2) + " ออก " + fmt(t.exit_price, 2) +
-        '</small></div><div class="' + tone(t.pnl) + '">' + fmt(t.pnl * fx, 2, true) + " ฿</div></div>";
+        '</small></div><div class="' + tone(t.pnl) + '">' + fmt(t.pnl * fx, 2, true) + " " + cur() + "</div></div>";
     }).join("") || '<p class="muted">ไม่มีรายการปิดสถานะในช่วงนี้</p>';
 
     $("symbolTabs").innerHTML = last.symbols.map(function (s) {
@@ -1892,7 +1908,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       $("wfHero").innerHTML = [
         ["Win rate", fmt(m.win_rate_pct, 1) + "%", m.trade_count ? "95%: " + fmt(ci[0], 1) + "–" + fmt(ci[1], 1) + "%" : "ยังไม่มีไม้"],
         ["ปิดสถานะ", fmt(m.trade_count, 0) + " ไม้", m.trade_count < 30 ? "น้อยกว่า 30 ไม้ ยังสรุปไม่ได้" : wf.windows.length + " รอบ × 30 วัน"],
-        ["กำไรสุทธิ", '<span class="' + tone(m.return_pct) + '">' + fmt(m.return_pct, 2, true) + "%</span>", fmt(m.net_profit * fx, 0, true) + " บาท"],
+        ["กำไรสุทธิ", '<span class="' + tone(m.return_pct) + '">' + fmt(m.return_pct, 2, true) + "%</span>", fmt(m.net_profit * fx, 0, true) + " " + curWord() + ""],
         ["PF · Max DD", fmt(m.profit_factor, 2) + " · " + fmt(m.max_drawdown_pct, 1) + "%", "PF > 1 = กำไรมากกว่าขาดทุน"]
       ].map(function (c) { return '<div class="stat"><small>' + c[0] + "</small><b>" + c[1] + "</b><small>" + c[2] + "</small></div>"; }).join("");
       $("wfWindows").innerHTML = wf.windows.map(function (w) {
@@ -2016,11 +2032,11 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var st = settings(), done = data.trades.filter(function (t) { return t.closed; });
       var old = done.filter(oldRule), closed = done.filter(function (t) { return !oldRule(t); });
       closed.sort(function (a, b) { return a.exit_time - b.exit_time; });
-      var oldPnl = old.reduce(function (a, t) { return a + t.pnl; }, 0);
+      var oldPnl = old.reduce(function (a, t) { return a + pnlNow(t); }, 0);
       var balance = st.capital + oldPnl, peak = balance, today = thaiDay(Date.now()), dayStart = null, todayPnl = 0;
       closed.forEach(function (t) {
-        if (thaiDay(t.exit_time) === today) { if (dayStart === null) dayStart = balance; todayPnl += t.pnl; }
-        balance += t.pnl; peak = Math.max(peak, balance);
+        if (thaiDay(t.exit_time) === today) { if (dayStart === null) dayStart = balance; todayPnl += pnlNow(t); }
+        balance += pnlNow(t); peak = Math.max(peak, balance);
       });
       if (dayStart === null) dayStart = balance;
       var dd = peak > 0 ? (1 - balance / peak) * 100 : 0, riskPct = st.risk, state = "ok", message = "";
@@ -2068,7 +2084,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var n = parseInt($("mmN").value, 10), cap = p.balance, stop = 0.012, cost = 0.0014;
       var appRisk = (locked() ? Math.min(LOCK.riskPct, p.settings.risk) : p.settings.risk) / 100;
       $("mmNLabel").textContent = n;
-      $("mmLoss").textContent = fmt(cap * appRisk, 0) + " บาท (" + fmt(appRisk * 100, 2) + "% ของทุน)";
+      $("mmLoss").textContent = fmt(cap * appRisk, 0) + " " + curWord() + " (" + fmt(appRisk * 100, 2) + "% ของทุน)";
       var ways = [
         ["ตามแอป (เสี่ยงไม้ละ " + fmt(appRisk * 100, 2) + "%)", appRisk, "app"],
         ["ลาก 10% ทุกไม้ · x10", 0.10 * 10 * (stop + cost), ""],
@@ -2078,7 +2094,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       ];
       $("mmCompare").innerHTML = ways.map(function (w) {
         var left = Math.max(0, Math.pow(1 - Math.min(w[1], 1), n)), color = left > 0.9 ? "#0ecb81" : left > 0.7 ? "#f0b90b" : "#f6465d";
-        return '<div class="mmrow ' + w[2] + '"><div class="lbl"><span>' + esc(w[0]) + "</span><b>เหลือ " + fmt(cap * left, 0) + " ฿ (" + fmt((left - 1) * 100, 0) + "%)</b></div>" +
+        return '<div class="mmrow ' + w[2] + '"><div class="lbl"><span>' + esc(w[0]) + "</span><b>เหลือ " + fmt(cap * left, 0) + " " + cur() + " (" + fmt((left - 1) * 100, 0) + "%)</b></div>" +
           '<div class="track"><i style="width:' + (left * 100).toFixed(1) + "%;background:" + color + '"></i></div></div>';
       }).join("");
     }
@@ -2089,15 +2105,15 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       $("pfState").innerHTML = p.state === "ok" ? "" : '<div class="banner stop">' + esc(p.message) + "</div>";
       var wins = p.closed.filter(function (t) { return t.pnl > 0; }).length;
       $("pfHero").innerHTML = [
-        ["ยอดคงเหลือ", fmt(p.balance, 0) + " ฿", '<span class="' + tone(p.balance - st.capital) + '">' + fmt(p.balance - st.capital, 0, true) + " ฿ (" + fmt((p.balance / st.capital - 1) * 100, 2, true) + "%)</span>"],
-        ["เสี่ยงไม้ถัดไป", fmt(p.riskThb, 0) + " ฿", fmt(p.riskPct, 2) + "% ของยอด" + (p.state === "half" ? " (ลดครึ่ง)" : "")],
+        ["ยอดคงเหลือ", fmt(p.balance, 0) + " " + cur(), '<span class="' + tone(p.balance - st.capital) + '">' + fmt(p.balance - st.capital, 0, true) + " " + cur() + " (" + fmt((p.balance / st.capital - 1) * 100, 2, true) + "%)</span>"],
+        ["เสี่ยงไม้ถัดไป", fmt(p.riskThb, 0) + " " + cur(), fmt(p.riskPct, 2) + "% ของยอด" + (p.state === "half" ? " (ลดครึ่ง)" : "")],
         ["Win rate ของฉัน", p.closed.length ? fmt(wins / p.closed.length * 100, 0) + "%" : "—", p.closed.length + " ไม้ที่ปิดแล้ว"],
         ["ลงจากจุดสูงสุด", fmt(p.dd, 1) + "%", p.rule ? "กติกา: " + esc(p.rule) : "ลดเสี่ยงที่ " + HALF_RISK_DD + "% · หยุดที่ " + HARD_STOP_DD + "%"]
       ].map(function (c) { return '<div class="stat"><small>' + c[0] + "</small><b>" + c[1] + "</b><small>" + c[2] + "</small></div>"; }).join("");
 
       // Monthly goal: what it takes in R, and what the record so far projects.
       var monthTrades = p.closed.filter(function (t) { return thaiDay(t.exit_time).slice(0, 7) === month; });
-      var monthPnl = monthTrades.reduce(function (a, t) { return a + t.pnl; }, 0);
+      var monthPnl = monthTrades.reduce(function (a, t) { return a + pnlNow(t); }, 0);
       var monthStart = p.balance - monthPnl, goal = monthStart * st.target / 100;
       var progress = goal > 0 ? Math.max(0, Math.min(100, monthPnl / goal * 100)) : 0;
       var needR = st.risk > 0 ? st.target / st.risk : Infinity;
@@ -2108,8 +2124,8 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var projection = avgR === null || p.closed.length < 10
         ? "ยังคาดการณ์ไม่ได้: ต้องมีไม้ที่ปิดแล้วอย่างน้อย 10 ไม้ (ตอนนี้ " + p.closed.length + ")"
         : "ถ้าผลเหมือนที่ผ่านมา (เฉลี่ย " + fmt(avgR, 2, true) + "R/ไม้, ~" + fmt(perMonth, 0) + " ไม้/เดือน) เดือนหน้าคาดว่า ≈ " +
-          fmt(avgR * perMonth * st.risk, 1, true) + "% (" + fmt(avgR * perMonth * p.riskThb, 0, true) + " ฿) — ค่าเฉลี่ย ไม่ใช่สัญญา ช่วงจริงกว้างกว่านี้มาก";
-      $("pfGoal").innerHTML = "<div>เดือนนี้ " + '<b class="' + tone(monthPnl) + '">' + fmt(monthPnl, 0, true) + " ฿</b> จากเป้า " + fmt(goal, 0) + " ฿ (" + st.target + "%)</div>" +
+          fmt(avgR * perMonth * st.risk, 1, true) + "% (" + fmt(avgR * perMonth * p.riskThb, 0, true) + " " + cur() + ") — ค่าเฉลี่ย ไม่ใช่สัญญา ช่วงจริงกว้างกว่านี้มาก";
+      $("pfGoal").innerHTML = "<div>เดือนนี้ " + '<b class="' + tone(monthPnl) + '">' + fmt(monthPnl, 0, true) + " " + cur() + "</b> จากเป้า " + fmt(goal, 0) + " " + cur() + " (" + st.target + "%)</div>" +
         '<div class="bar"><i style="width:' + progress.toFixed(1) + '%"></i></div>' +
         "<small>เป้า " + st.target + "% ที่เสี่ยง " + st.risk + "%/ไม้ = ต้องได้สุทธิ +" + fmt(needR, 1) + "R ต่อเดือน เช่น " + fmt(needR / 0.2, 0) +
         " ไม้ที่เฉลี่ย +0.2R หรือ " + fmt(needR / 0.5, 0) + " ไม้ที่เฉลี่ย +0.5R" + (needR > 15 ? " — สูงเกินจริงสำหรับระบบนี้ ลดเป้าลง" : "") + "</small>" +
@@ -2120,16 +2136,16 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         var side = (t.dir || 1) > 0 ? '<span class="up">LONG</span>' : '<span class="down">SHORT</span>';
         return '<div class="trade" style="display:block"><b>' + t.symbol.replace("USDT", "") + "</b> " + side + (t.lev ? " x" + t.lev : "") + " · " + t.qty + " เหรียญ · เข้า " + price(t.entry) +
           '<br><small>SL <span class="down">' + price(t.stop) + "</span> · " + (t.exit_rule ? esc(t.exit_rule) : t.tps ? "TP " + t.tps.map(price).join(" / ") : 'เป้า <span class="up">' + price(t.target) + "</span>") +
-          " · เสี่ยง " + fmt(t.risk, 0) + " ฿" + (t.exit_rule ? "" : " · ปิดภายใน " + thai(t.entry_time + (t.hold_hours || 4) * 3600000).slice(0, 14) + " น.") + '</small><div class="inline"><input type="number" inputmode="decimal" step="any" placeholder="ราคาที่ปิด" id="exit' + t.id +
+          " · เสี่ยง " + fmt(inNow(t.risk, t), 0) + " " + cur() + (t.exit_rule ? "" : " · ปิดภายใน " + thai(t.entry_time + (t.hold_hours || 4) * 3600000).slice(0, 14) + " น.") + '</small><div class="inline"><input type="number" inputmode="decimal" step="any" placeholder="ราคาที่ปิด" id="exit' + t.id +
           '"><button class="mini" data-close="' + t.id + '">ปิดไม้</button><button class="mini ghost" data-del="' + t.id + '">ลบ</button></div></div>';
       }).join("") || '<p class="muted">ไม่มีไม้ที่ถืออยู่ กด "ซื้อแล้ว · บันทึกลงพอร์ต" ที่การ์ดสัญญาณเพื่อเพิ่ม</p>';
       $("pfClosed").innerHTML = p.closed.slice(-20).reverse().map(function (t) {
         return '<div class="trade"><div><b>' + t.symbol.replace("USDT", "") + "</b> " + price(t.entry) + " → " + price(t.exit) + "<br><small>" + thai(t.exit_time) +
-          (t.r !== null ? " · " + fmt(t.r, 2, true) + "R" : "") + '</small></div><div class="' + tone(t.pnl) + '">' + fmt(t.pnl, 0, true) + " ฿</div></div>";
+          (t.r !== null ? " · " + fmt(t.r, 2, true) + "R" : "") + '</small></div><div class="' + tone(t.pnl) + '">' + fmt(pnlNow(t), 0, true) + " " + cur() + "</div></div>";
       }).join("") || '<p class="muted">ยังไม่มีไม้ที่ปิด</p>';
       if (p.old.length) $("pfClosed").innerHTML += '<details class="card-more" id="pfOld"><summary>สูตรเก่า ' + p.old.length + ' ไม้ · <span class="' + tone(p.oldPnl) + '">' + fmt(p.oldPnl, 0, true) +
-        ' ฿</span> · ไม่นับในสถิติสูตรปัจจุบัน</summary>' + p.old.slice().sort(function (a, b) { return b.exit_time - a.exit_time; }).map(function (t) {
-          return '<div class="trade"><div><b>' + t.symbol.replace("USDT", "") + "</b> " + price(t.entry) + " → " + price(t.exit) + "<br><small>" + thai(t.exit_time) + '</small></div><div class="' + tone(t.pnl) + '">' + fmt(t.pnl, 0, true) + " ฿</div></div>";
+        ' ' + cur() + '</span> · ไม่นับในสถิติสูตรปัจจุบัน</summary>' + p.old.slice().sort(function (a, b) { return b.exit_time - a.exit_time; }).map(function (t) {
+          return '<div class="trade"><div><b>' + t.symbol.replace("USDT", "") + "</b> " + price(t.entry) + " → " + price(t.exit) + "<br><small>" + thai(t.exit_time) + '</small></div><div class="' + tone(t.pnl) + '">' + fmt(pnlNow(t), 0, true) + " " + cur() + "</div></div>";
         }).join("") + '<p class="fine">เงินยังรวมในยอดคงเหลือ · ไม่ได้ลบ</p></details>';
       Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (b) {
         b.onclick = function () { var id = +b.getAttribute("data-close"); close(id, parseFloat($("exit" + id).value)); };
@@ -2419,8 +2435,8 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       $("ppResearch").textContent = "งานวิจัยปี 2025: 61 ไม้ · win 32.8% · +0.38R · PF 1.50 · Max DD 2.52% · ต้องมี 30 ไม้ก่อนสรุป";
       var opt = Object.assign({}, Swing.DEFAULTS, { fee: 0.0007, slippage: 0, fomcDates: fomcDates() });
       status("กำลังดึงแท่ง 1 ชม. ของ BTCUSDT…");
-      var fx = 33;
-      return Promise.all([futuresApi("/fapi/v1/time"), fetchFx().catch(function () { return { rate: 33 }; })]).then(function (res) {
+      var fx = fxDefault();
+      return Promise.all([futuresApi("/fapi/v1/time"), fetchFx().catch(function () { return { rate: fxDefault() }; })]).then(function (res) {
         fx = res[1].rate;
         var end = Math.floor(res[0].serverTime / 3600000) * 3600000, from = Math.floor(startMs / 3600000) * 3600000 - 2000 * 3600000;
         return fetchCandles(LOCK.symbol, from, end, function (k) { status("ดึงแล้ว " + k + " แท่ง…"); }, "1h", true);
@@ -2455,14 +2471,14 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     // Only trades that entered after the start count. Risk per trade from the setting, compounding, P&L booked at exit
     // (as in research/pro).
     function runTrend(startMs, label) {
-      var coins = selectedCoins(), riskPct = trendRiskPct(), step = TF[TREND.tf].ms, fx = 33, list = [], errors = [];
+      var coins = selectedCoins(), riskPct = trendRiskPct(), step = TF[TREND.tf].ms, fx = fxDefault(), list = [], errors = [];
       $("ppTitle").textContent = "Trend 4H · " + coins.length + " เหรียญ · เสี่ยง " + riskPct + "%/ไม้ · " + (trendLadder() ? "TP แบ่งขาย" : "ไม่ตั้ง TP");
       var A = window.EVIDENCE_TREND && window.EVIDENCE_TREND.all, P = window.EVIDENCE_TREND && window.EVIDENCE_TREND.portfolio;
       $("ppResearch").textContent = A ? "ทดสอบ walk-forward " + trendPeriod() + " (12 เหรียญ): " + A.n + " ไม้ · ชนะ " + A.win + "% · เฉลี่ย " + fmt(A.avgR, 2, true) + "R · PF " + A.pf +
         (P && P[String(riskPct)] ? " · เสี่ยง " + riskPct + "%: ลงลึกสุด " + P[String(riskPct)].maxDD + "%" : "") + " · ต้องมี 30 ไม้ก่อนสรุป" : "";
       if (!coins.length) { status("เลือกเหรียญในแท็บสัญญาณก่อน", true); return Promise.resolve(); }
       status("กำลังดึงแท่ง 4 ชม. ของ " + coins.length + " เหรียญ…");
-      return Promise.all([futuresApi("/fapi/v1/time"), fetchFx().catch(function () { return { rate: 33 }; })]).then(function (res) {
+      return Promise.all([futuresApi("/fapi/v1/time"), fetchFx().catch(function () { return { rate: fxDefault() }; })]).then(function (res) {
         fx = res[1].rate;
         var end = Math.floor(res[0].serverTime / step) * step, from = Math.floor(startMs / step) * step - 1500 * step, queue = coins.slice(), done = 0;
         function worker() {
@@ -2519,20 +2535,20 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       if (!n) {
         cls = "wait"; headline = "ยังไม่มีไม้ที่ปิด"; advice = "สูตรนี้เข้าไม่บ่อยและถือหลายวัน แอปจะจดให้เองเมื่อมีไม้";
       } else if (n < 30) {
-        cls = "wait"; headline = (profit >= 0 ? "กำไร " : "ขาดทุน ") + fmt(Math.abs(profit), 0) + " บาท";
+        cls = "wait"; headline = (profit >= 0 ? "กำไร " : "ขาดทุน ") + fmt(Math.abs(profit), 0) + " " + curWord() + "";
         advice = "ยังเร็วไปที่จะสรุป มีแค่ " + n + " ไม้ ต้องรอให้ครบ 30 ไม้ก่อน (อีก " + (30 - n) + " ไม้) ระหว่างนี้ยังไม่ควรใช้เงินจริง";
       } else if (profit > 0 && pf > 1) {
-        cls = "good"; headline = "กำไร " + fmt(profit, 0) + " บาท ✅";
+        cls = "good"; headline = "กำไร " + fmt(profit, 0) + " " + curWord() + " ✅";
         advice = "ครบ " + n + " ไม้แล้ว และยังได้กำไร ถ้าจะใช้เงินจริง เริ่มน้อยๆ เสี่ยงไม่เกินที่ตั้งไว้ และตามสัญญาณทุกไม้ (ข้ามบางไม้ = พลาดไม้ใหญ่)";
       } else {
-        cls = "bad"; headline = "ขาดทุน " + fmt(Math.abs(profit), 0) + " บาท ❌";
+        cls = "bad"; headline = "ขาดทุน " + fmt(Math.abs(profit), 0) + " " + curWord() + " ❌";
         advice = "ครบ " + n + " ไม้แต่ยังขาดทุน: ตลาดช่วงนี้ไม่มีเทรนด์ สูตรตามเทรนด์ขาดทุนเป็นช่วงๆ ได้ อย่าเพิ่มความเสี่ยง และอย่าใช้เงินจริงจนกว่า Paper จะกลับมาบวก";
       }
-      $("ppSimple").innerHTML = '<div class="verdict ' + cls + '"><small>' + esc(label) + " · ใช้ทุนสมมติ " + fmt(capital, 0) + " บาท</small>" +
+      $("ppSimple").innerHTML = '<div class="verdict ' + cls + '"><small>' + esc(label) + " · ใช้ทุนสมมติ " + fmt(capital, 0) + " " + curWord() + "</small>" +
         '<div class="big ' + (n ? tone(profit) : "") + '">' + headline + "</div>" +
-        "<div>ตอนนี้จะมีเงิน <b>" + fmt(money, 0) + " บาท</b>" + (n ? " (" + fmt((money / capital - 1) * 100, 1, true) + "%)" : "") + "</div>" +
+        "<div>ตอนนี้จะมีเงิน <b>" + fmt(money, 0) + " " + curWord() + "</b>" + (n ? " (" + fmt((money / capital - 1) * 100, 1, true) + "%)" : "") + "</div>" +
         (n ? "<div>เทรด " + n + " ไม้ · ชนะ " + wins + " · แพ้ " + (n - wins) + "</div>" : "") +
-        (open.length ? "<div>ไม้ที่ยังถือ " + open.length + ' ไม้ · ยังไม่ปิด <b class="' + tone(openB) + '">' + fmt(openB, 0, true) + " ฿</b></div>" : "") +
+        (open.length ? "<div>ไม้ที่ยังถือ " + open.length + ' ไม้ · ยังไม่ปิด <b class="' + tone(openB) + '">' + fmt(openB, 0, true) + " " + cur() + "</b></div>" : "") +
         "<p>" + esc(advice) + "</p>" +
         '<p class="muted" style="font-size:12px">สูตรตามเทรนด์แพ้บ่อยกว่าชนะเป็นเรื่องปกติ (ทดสอบชนะราว 1 ใน 3) กำไรมาจากไม้ใหญ่ไม่กี่ไม้ที่วิ่งหลายวัน ให้ดูยอดเงินรวม ไม่ใช่จำนวนครั้งที่ชนะ</p></div>';
       // The live record against what the test showed as normal; the main screen shows the last verdict.
@@ -2552,7 +2568,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       }).join("") + rows.slice(-40).reverse().map(function (x) {
         return '<div class="trade"><div><b>' + x.t.symbol.replace("USDT", "") + " " + side(x.t.dir) + "</b><br><small>" + thai(x.t.entry_time).slice(0, 8) + " → " + thai(x.t.exit_time).slice(0, 8) +
           " · " + (x.t.tpHit ? "ขาย TP " + x.t.tpHit + " ขั้น แล้ว" : "") + (why[x.t.reason] || x.t.reason) + " · " + fmt(x.t.r, 2, true) + 'R</small></div><div class="' + tone(x.baht) + '" style="font-weight:600">' +
-          (x.baht >= 0 ? "ได้ +" : "เสีย ") + fmt(Math.abs(x.baht), 0) + " ฿</div></div>";
+          (x.baht >= 0 ? "ได้ +" : "เสีย ") + fmt(Math.abs(x.baht), 0) + " " + cur() + "</div></div>";
       }).join("") || '<p class="muted">ยังไม่มีไม้ตั้งแต่วันเริ่ม</p>';
     }
 
@@ -2589,18 +2605,18 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       if (!n) {
         cls = "wait"; headline = "ยังไม่มีไม้"; advice = "รอสัญญาณก่อน สูตรนี้มีประมาณ 5 ไม้ต่อเดือน แอปจะจดให้เองเมื่อมีไม้";
       } else if (n < 30) {
-        cls = "wait"; headline = (profit >= 0 ? "กำไร " : "ขาดทุน ") + fmt(Math.abs(profit), 0) + " บาท";
+        cls = "wait"; headline = (profit >= 0 ? "กำไร " : "ขาดทุน ") + fmt(Math.abs(profit), 0) + " " + curWord() + "";
         advice = "ยังเร็วไปที่จะสรุป มีแค่ " + n + " ไม้ ต้องรอให้ครบ 30 ไม้ก่อน (อีก " + (30 - n) + " ไม้) ระหว่างนี้ยังไม่ควรใช้เงินจริง";
       } else if (profit > 0 && pf > 1) {
-        cls = "good"; headline = "กำไร " + fmt(profit, 0) + " บาท ✅";
+        cls = "good"; headline = "กำไร " + fmt(profit, 0) + " " + curWord() + " ✅";
         advice = "ครบ " + n + " ไม้แล้ว และยังได้กำไร สูตรนี้ใช้ได้ในช่วงนี้ ถ้าจะลองเงินจริง เริ่มน้อยๆ และตามกฎเดิมเท่านั้น";
       } else {
-        cls = "bad"; headline = "ขาดทุน " + fmt(Math.abs(profit), 0) + " บาท ❌";
+        cls = "bad"; headline = "ขาดทุน " + fmt(Math.abs(profit), 0) + " " + curWord() + " ❌";
         advice = "ครบ " + n + " ไม้แล้วแต่ขาดทุน สูตรนี้ใช้ไม่ได้ในช่วงนี้ อย่าใช้เงินจริง";
       }
-      $("ppSimple").innerHTML = '<div class="verdict ' + cls + '"><small>' + esc(label) + " · ใช้ทุนสมมติ " + fmt(capital, 0) + " บาท</small>" +
+      $("ppSimple").innerHTML = '<div class="verdict ' + cls + '"><small>' + esc(label) + " · ใช้ทุนสมมติ " + fmt(capital, 0) + " " + curWord() + "</small>" +
         '<div class="big ' + (n ? tone(profit) : "") + '">' + headline + "</div>" +
-        "<div>ตอนนี้จะมีเงิน <b>" + fmt(money, 0) + " บาท</b>" + (n ? " (" + fmt((money / capital - 1) * 100, 1, true) + "%)" : "") + "</div>" +
+        "<div>ตอนนี้จะมีเงิน <b>" + fmt(money, 0) + " " + curWord() + "</b>" + (n ? " (" + fmt((money / capital - 1) * 100, 1, true) + "%)" : "") + "</div>" +
         (n ? "<div>เทรด " + n + " ไม้ · ชนะ " + wins + " · แพ้ " + losses + "</div>" : "") +
         "<p>" + esc(advice) + "</p>" +
         '<p class="muted" style="font-size:12px">สูตรนี้แพ้บ่อยเป็นเรื่องปกติ (ชนะราว 1 ใน 3) แต่ไม้ที่ชนะได้มากกว่าไม้ที่แพ้หลายเท่า ให้ดูยอดเงินรวม ไม่ใช่จำนวนครั้งที่ชนะ</p></div>';
@@ -2617,15 +2633,15 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         var cell = function (k, v, cls) { return "<div><small>" + k + '</small><b class="' + (cls || "") + '">' + v + "</b></div>"; };
         openHtml = '<div class="pos"><div class="pos-hd"><span class="side ' + (side > 0 ? "l" : "s") + '">' + (side > 0 ? "L" : "S") + "</span><b>" + LOCK.symbol +
           '</b> <small>Perp</small><span class="tag">Isolated ' + LOCK.lev + 'x</span><span class="tag">จำลอง</span></div>' +
-          '<div class="pos-pnl"><div><small>Unrealized PNL (฿)</small><b class="' + pc + '">' + fmt(pnlB, 2, true) + '</b></div><div style="text-align:right"><small>ROI</small><b class="' + pc + '">' + fmt(roi, 2, true) + "%</b></div></div>" +
-          '<div class="pos-grid">' + cell("ขนาด (฿)", fmt(qty * open.entry, 0)) + cell("Margin (฿)", fmt(marginB, 2)) + cell("Risk", fmt(side * (now - open.entry) / risk, 2, true) + "R", pc) +
+          '<div class="pos-pnl"><div><small>Unrealized PNL (' + cur() + ')</small><b class="' + pc + '">' + fmt(pnlB, 2, true) + '</b></div><div style="text-align:right"><small>ROI</small><b class="' + pc + '">' + fmt(roi, 2, true) + "%</b></div></div>" +
+          '<div class="pos-grid">' + cell("ขนาด (" + cur() + ")", fmt(qty * open.entry, 0)) + cell("Margin (" + cur() + ")", fmt(marginB, 2)) + cell("Risk", fmt(side * (now - open.entry) / risk, 2, true) + "R", pc) +
           cell("Entry Price", price(open.entry)) + cell("Mark Price", price(now)) + cell("Liq. Price", price(liq), "warn") + "</div>" +
           '<div class="pos-tpsl">TP/SL <span class="up">' + price(open.entry + side * 5 * risk) + '</span> / <span class="down">' + price(open.stop) + "</span></div>" +
           "<small>เข้าเมื่อ " + thai(open.entry_time) + " · ปิดเองภายใน " + thai(open.entry_time + 47 * 3600000) + "</small></div>";
       }
       $("ppTrades").innerHTML = openHtml + rows.slice(-30).reverse().map(function (x) {
         return '<div class="trade"><div><b>' + sideTh(x.t.side) + "</b><br><small>" + thai(x.t.entry_time).slice(0, 8) + " · " + (why[x.t.reason] || x.t.reason) +
-          '</small></div><div class="' + tone(x.baht) + '" style="font-weight:600">' + (x.baht >= 0 ? "ได้ +" : "เสีย ") + fmt(x.baht, 0) + " ฿</div></div>";
+          '</small></div><div class="' + tone(x.baht) + '" style="font-weight:600">' + (x.baht >= 0 ? "ได้ +" : "เสีย ") + fmt(x.baht, 0) + " " + cur() + "</div></div>";
       }).join("") || (openHtml ? "" : '<p class="muted">ยังไม่มีไม้ตั้งแต่วันเริ่ม</p>');
     }
 
@@ -2932,7 +2948,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
 
   // ---- Main screen: what to trade now and every number of the trade, sized from the user's own money ----
   var Simple = (function () {
-    var lastScan = 0, timer = null, results = [], fx = 33, busyNow = false, meta = null, lastError = "";
+    var lastScan = 0, timer = null, results = [], fx = fxDefault(), busyNow = false, meta = null, lastError = "";
     function money() { return readNumber("pfCapital", 1000); }
     function signals() {
       var now = Date.now();
@@ -2960,7 +2976,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       return '<div class="sm-exp">โหมดทดลอง · Paper เท่านั้น · สัญญาณไม่ใช่คำสั่งซื้อขาย</div>' +
         '<div class="sm-bt ' + (n >= 30 ? (sumR > 0 ? "good" : "bad") : "") + '">' + (n >= 30
           ? "หลักฐาน " + E.periods.oos + " (" + used.join(", ") + " · " + TF[tf].name + "): " + n + " ไม้ · ถึง TP 5R " + fmt(tp / n * 100, 0) + "% · เฉลี่ย " +
-            fmt(sumR / n, 2, true) + "R/ไม้ = <b>" + (baht >= 0 ? "ได้ +" : "เสีย ") + fmt(baht, 0) + " ฿</b> ถ้าเสี่ยง 0.25%/ไม้" +
+            fmt(sumR / n, 2, true) + "R/ไม้ = <b>" + (baht >= 0 ? "ได้ +" : "เสีย ") + fmt(baht, 0) + " " + cur() + "</b> ถ้าเสี่ยง 0.25%/ไม้" +
             (sumR <= 0 ? "<br><small>ผลย้อนหลังขาดทุน: อย่าใช้เงินจริงกับกราฟนี้</small>" : "")
           : "ยังไม่มีข้อมูลยืนยันสำหรับเหรียญ/กราฟที่เลือก") + "</div>";
     }
@@ -3016,7 +3032,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     // Margin is more than the balance typed at the top: the numbers are for that balance, so say where to fix it.
     function marginNote(m) {
       var cap = money();
-      return m > cap ? '<div class="callout warn sm">' + ic("alert") + "<span>Margin ≈ " + fmt(m, 0) + " ฿ มากกว่าทุนที่ใส่ไว้ (" + fmt(cap, 0) + " ฿) · ใส่ทุนจริงในช่องด้านบน ขนาดไม้จะคำนวณใหม่</span></div>" : "";
+      return m > cap ? '<div class="callout warn sm">' + ic("alert") + "<span>Margin ≈ " + fmt(m, 0) + " " + cur() + " มากกว่าทุนที่ใส่ไว้ (" + fmt(cap, 0) + " " + cur() + ") · ใส่ทุนจริงในช่องด้านบน ขนาดไม้จะคำนวณใหม่</span></div>" : "";
     }
     // Whether someone without the position can still join it now (research/pro "late entry"): the evidence and the order
     // sized at the last 4-hour close; paintLive re-checks the price and re-sizes the order every second.
@@ -3050,7 +3066,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     function levFor(entry, k) { return Math.max(1, Math.min(Math.max(5, Math.min(50, readNumber("alertLev", 10))), Math.floor(1 / (1.5 * k / entry + FUT.mmrSafe)))); }
     function bahtPnl(b, mg, lev, tag) {
       var a = Math.abs(b), d = a < 10 ? (a < 1 ? 2 : 1) : 0;
-      return (b >= 0 ? "+" : "−") + fmt(a, d) + ' ฿ <small class="pnl-sub">' + (tag ? tag + " · " : "") + "ROE " + fmt(mg > 0 ? b / mg * 100 : NaN, 2, true) + "% · x" + lev + "</small>";
+      return (b >= 0 ? "+" : "−") + fmt(a, d) + ' ' + cur() + ' <small class="pnl-sub">' + (tag ? tag + " · " : "") + "ROE " + fmt(mg > 0 ? b / mg * 100 : NaN, 2, true) + "% · x" + lev + "</small>";
     }
     // The price ladder: every level of the trade top to bottom (price order) with the baht at it, and where the price is now.
     function ladder(rows, now, sym) {
@@ -3059,7 +3075,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       rows.sort(function (a, b) { return b.p - a.p; });
       return '<div class="ladder">' + rows.map(function (x) {
         return '<div class="lad ' + x.cls + '"><span>' + x.k + (x.note ? "<small>" + x.note + "</small>" : "") + "</span><b" + (x.live ? ' data-now="' + x.live + '"' : "") + ">" + price(x.p) + "</b><em>" +
-          (x.b === null || x.b === undefined ? (x.em || "") : (x.b >= 0 ? "+" : "−") + fmt(Math.abs(x.b), 0) + " ฿") + "</em></div>";
+          (x.b === null || x.b === undefined ? (x.em || "") : (x.b >= 0 ? "+" : "−") + fmt(Math.abs(x.b), 0) + " " + cur()) + "</em></div>";
       }).join("") + "</div>";
     }
     function fact(k, v) { return "<div><small>" + k + "</small><b>" + v + "</b></div>"; }
@@ -3106,7 +3122,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       if (reached && !live) return '<p class="add-line muted">เลยจุดเพิ่มไม้แล้ว (+2R ที่ ' + price(lvl) + ")</p>";
       if (!live) return '<p class="add-line">เพิ่มไม้ที่ <b>' + price(lvl) + "</b> (+2R): ถ้าราคา" + (it.dir > 0 ? "ขึ้น" : "ลง") + "ถึงตรงนี้ เพิ่มได้อีก " + qtyTxt(qty) + " " + coin + " · SL เดิม (แอปจะบอก)</p>";
       return '<div class="callout ok sm add-now">' + ic("check") + "<span><b>เพิ่มไม้ได้ตอนนี้</b> · " + (it.dir > 0 ? "LONG" : "SHORT") + " " + qtyTxt(qty) + " " + coin + " ≈ " + price(p) +
-        " · SL เดิม " + price(it.stop) + " · ลงเงิน " + fmt(margin, 0) + " ฿ (x" + lev + ") · ถ้าโดน SL −" + fmt(loss, 0) + " ฿</span></div>";
+        " · SL เดิม " + price(it.stop) + " · ลงเงิน " + fmt(margin, 0) + " " + cur() + " (x" + lev + ") · ถ้าโดน SL −" + fmt(loss, 0) + " " + cur() + "</span></div>";
     }
     function holdCard(it, r, i) {
       var long = it.dir > 0, coin = it.symbol.replace("USDT", ""), mv = it.dir * (it.now - it.entry) / it.entry * 100, k = Math.abs(it.entry - it.stop), j = joinInfo(it, r);
@@ -3123,7 +3139,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           '" data-e="' + it.entry + '" data-d="' + it.dir + '" data-k="' + k + '" data-big="1" data-base="' + base + '" data-rz="' + rz + '" data-left="' + left + '" data-mg="' + mg + '" data-lev="' + lev + '">' + bahtPnl(pnl, mg, lev) + "</b></div>" + liveHead(r.symbol, it.now) +
         ladder([tp ? { k: "ขายกำไร " + tp.label, p: tp.price, b: base * (rz + left * it.dir * (tp.price - it.entry) / k), cls: "tp", note: "ขาย " + fracTxt(tp.frac || 0.5) } : null,
           it.exitOn ? { k: "แอปสั่งปิด", p: it.exitLevel, b: base * (rz + left * it.dir * (it.exitLevel - it.entry) / k), cls: "ex", note: "เมื่อแท่ง 4 ชม. ปิดเลย" } : null,
-          { k: "ราคาเข้า", p: it.entry, b: null, cls: "in", em: "ลง " + fmt(mg, 0) + " ฿ · x" + lev },
+          { k: "ราคาเข้า", p: it.entry, b: null, cls: "in", em: "ลง " + fmt(mg, 0) + " " + cur() + " · x" + lev },
           { k: "ตัดขาดทุน SL", p: it.stop, b: base * (rz - left), cls: "sl" }], it.now, r.symbol) +
         '<div class="facts hidden">' + fact("ราคาเข้า · " + thai(it.entryTime).slice(0, 5) + " " + thai(it.entryTime).slice(9, 14), price(it.entry)) +
           fact("ตัดขาดทุน (SL)", '<span class="down">' + price(it.stop) + '</span><small data-dsl></small>') +
@@ -3131,12 +3147,12 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
             : it.tpLevels.length ? fact("ขายกำไร", "ขายครบแล้ว") : fact("ขายกำไร", "รอแอปแจ้งปิด")) +
           (it.exitOn ? fact("แอปสั่งปิด ถ้าแท่ง 4 ชม. ปิด" + (long ? "ต่ำกว่า" : "เหนือ"), price(it.exitLevel)) : "") + "</div>" +
         '<p class="fine">' + exitText(it) + " · ถ้าถืออยู่: ถือต่อ ห้ามเลื่อน SL</p>" +
-        '<div class="hold-help"><b>ไม้นี้ลงเงิน ' + fmt(mg, 0) + " ฿ · Isolated x" + lev + "</b> (ทุน " + fmt(cap, 0) + " ฿ · เสี่ยง " + fmt(trendRiskPct(), 2).replace(/\.?0+$/, "") + "%/ไม้)<br><b>เข้าไม้นี้แล้ว?</b> ถือไว้ ไม่ต้องทำอะไร · SL ใน Binance ต้องอยู่ที่ <b>" + price(it.stop) + "</b> · แอปจะเด้งบอกเมื่อต้องปิด</div>" +
+        '<div class="hold-help"><b>ไม้นี้ลงเงิน ' + fmt(mg, 0) + " " + cur() + " · Isolated x" + lev + "</b> (ทุน " + fmt(cap, 0) + " " + cur() + " · เสี่ยง " + fmt(trendRiskPct(), 2).replace(/\.?0+$/, "") + "%/ไม้)<br><b>เข้าไม้นี้แล้ว?</b> ถือไว้ ไม่ต้องทำอะไร · SL ใน Binance ต้องอยู่ที่ <b>" + price(it.stop) + "</b> · แอปจะเด้งบอกเมื่อต้องปิด</div>" +
         (j.order ? '<div class="follow join-order">' + ic("check") + '<div><b>ยังไม่ได้เข้า? เข้าตามได้ ทำตามนี้ใน Binance</b>' +
             '<ol class="steps"><li>Futures → <b>' + coin + "USDT</b> · ตั้ง <b>Isolated x" + j.order.lev + "</b></li>" +
-            "<li>กด <b class=\"" + (long ? "up\">Buy / Long" : "down\">Sell / Short") + "</b> แบบ Market จำนวน <b data-q>" + qtyTxt(z.qty) + "</b> " + coin + " (ใช้เงิน ≈ <b data-m>" + fmt(z.marginB, 0) + "</b> ฿)</li>" +
+            "<li>กด <b class=\"" + (long ? "up\">Buy / Long" : "down\">Sell / Short") + "</b> แบบ Market จำนวน <b data-q>" + qtyTxt(z.qty) + "</b> " + coin + " (ใช้เงิน ≈ <b data-m>" + fmt(z.marginB, 0) + "</b> " + cur() + ")</li>" +
             "<li>ตั้ง SL <b>" + price(j.order.stop) + "</b>" + (tp ? " · TP <b>" + price(tp.price) + "</b> ขาย " + fracTxt(tp.frac || 0.5) : "") + "</li>" +
-            '<li>ถ้าโดน SL เสีย <b class="down" data-rb2>−' + fmt(z.lossB, 0) + " ฿</b> · ที่เหลือรอแอปเด้งปิด</li></ol>" +
+            '<li>ถ้าโดน SL เสีย <b class="down" data-rb2>−' + fmt(z.lossB, 0) + " " + cur() + "</b> · ที่เหลือรอแอปเด้งปิด</li></ol>" +
             '<span class="hidden"><b data-jhead>ถ้ายังไม่ได้เข้า</b> ที่ราคาตลาด ≈ <span data-now="' + r.symbol + '">' + price(it.now) + "</span> · x" + j.order.lev + " · เสี่ยง <span data-rk>" + fmt(z.lossB / cap * 100, 2) + "%</span>" + (j.order.minSize ? " (ขนาดขั้นต่ำ Binance)" : "") +
             marginNote(z.marginB) + (j.ev ? "<small>ทดสอบเข้าช้า " + j.ev.bars + " แท่ง (2023–2026 · R นับจากราคาที่เข้าช้าเอง): " + j.ev.n + " ไม้ · ชนะ " + j.ev.win + "% · เฉลี่ย " + fmt(j.ev.avgR, 2, true) +
               "R" + (j.ev.avgRCI ? " (ช่วง 95% " + fmt(j.ev.avgRCI[0], 2, true) + " ถึง " + fmt(j.ev.avgRCI[1], 2, true) + ")" : "") + "</small>" : "") +
@@ -3165,16 +3181,16 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var calc = function (t) {
         if (!(t.entry > 0 && t.risk > 0)) return "";
         var lev = levFor(t.entry, t.risk), size = baht(1) * t.entry / t.risk;
-        return '<small class="hist-calc">ลง ' + fmt(size / lev, 0) + " ฿ × x" + lev + " × ราคา " + fmt(t.r * t.risk / t.entry * 100, 2, true) + "%</small>";
+        return '<small class="hist-calc">ลง ' + fmt(size / lev, 0) + " " + cur() + " × x" + lev + " × ราคา " + fmt(t.r * t.risk / t.entry * 100, 2, true) + "%</small>";
       };
       var rows = F.closed.slice().reverse().map(function (t) {
         return '<div class="perf-row">' + sidePill(t.dir) + " <b>" + t.symbol.replace("USDT", "") + "</b> <small>" + thai(t.entry_time).slice(0, 5) + " → " + thai(t.exit_time).slice(0, 5) +
-          (why[t.reason] ? " · " + why[t.reason] : "") + calc(t) + '</small><b class="r ' + tone(t.r) + '">' + fmt(baht(t.r), 0, true) + " ฿" +
+          (why[t.reason] ? " · " + why[t.reason] : "") + calc(t) + '</small><b class="r ' + tone(t.r) + '">' + fmt(baht(t.r), 0, true) + " " + cur() +
           (t.entry > 0 && t.risk > 0 ? "<small>ROE " + fmt(t.r * t.risk / t.entry * levFor(t.entry, t.risk) * 100, 1, true) + "%</small>" : "") + "</b></div>";
       }).join("");
       return '<div class="card hist-card"><div class="hist-sum"><div><small>ไม้ที่ปิด</small><b>' + F.n + "</b></div><div><small>ชนะ</small><b>" + (F.n ? fmt(F.win, 0) + "%" : "—") +
-        '</b></div><div><small>รวม</small><b class="' + (F.n ? tone(F.sumR) : "muted") + '">' + (F.n ? fmt(baht(F.sumR), 0, true) + " ฿" : "—") + "</b></div></div>" +
-        '<p class="fine">ตั้งแต่ ' + thai(FORWARD_FROM).slice(0, 8) + " · คิดที่ทุน " + fmt(money(), 0) + " ฿ เสี่ยง " + trendRiskPct() + "%/ไม้</p>" +
+        '</b></div><div><small>รวม</small><b class="' + (F.n ? tone(F.sumR) : "muted") + '">' + (F.n ? fmt(baht(F.sumR), 0, true) + " " + cur() : "—") + "</b></div></div>" +
+        '<p class="fine">ตั้งแต่ ' + thai(FORWARD_FROM).slice(0, 8) + " · คิดที่ทุน " + fmt(money(), 0) + " " + cur() + " เสี่ยง " + trendRiskPct() + "%/ไม้</p>" +
         (rows || '<p class="fine">ยังไม่มีไม้ที่ปิด</p>') + "</div>";
     }
     function forwardHtml(F) {
@@ -3239,9 +3255,9 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var cap = money(), nm = trendNormal(), streak = nm && nm.normal.worstStreak, dd = nm && nm.port && nm.port.maxDD, pct = z.lossB / cap * 100;
       var rows = [
         ["โอกาสแพ้", v.win !== null ? '<span class="down">' + fmt(100 - v.win, 0) + "%</span> ของไม้แบบนี้ในผลทดสอบ" : "ยังไม่มีข้อมูลพอ"],
-        ["ถ้าโดน SL", '<span class="down" data-rb2>−' + fmt(z.lossB, 0) + " ฿</span> (" + fmt(pct, 2) + "% ของทุน · รวมต้นทุนแล้ว = 1R)"],
-        ["ต้นทุนไป-กลับ", "ค่าธรรมเนียม Taker ≈ " + fmt(z.notional * FUT.fee * 2 * fx, 2) + " ฿ · slippage ≈ " + fmt(z.notional * FUT.slippage * 2 * fx, 2) + " ฿ · funding ≈ " +
-          fmt(z.notional * FUT.funding * 3 * fx, 2) + " ฿/วัน ถ้าต้องจ่าย"],
+        ["ถ้าโดน SL", '<span class="down" data-rb2>−' + fmt(z.lossB, 0) + " " + cur() + "</span> (" + fmt(pct, 2) + "% ของทุน · รวมต้นทุนแล้ว = 1R)"],
+        ["ต้นทุนไป-กลับ", "ค่าธรรมเนียม Taker ≈ " + fmt(z.notional * FUT.fee * 2 * fx, 2) + " " + cur() + " · slippage ≈ " + fmt(z.notional * FUT.slippage * 2 * fx, 2) + " " + cur() + " · funding ≈ " +
+          fmt(z.notional * FUT.funding * 3 * fx, 2) + " " + cur() + "/วัน ถ้าต้องจ่าย"],
         streak ? ["ระบบเคยแพ้ติดกัน", streak + ' ไม้ ≈ <span class="down">−' + fmt(streak * pct, 1) + "%</span> ของทุน"] : null,
         dd ? ["พอร์ตเคยลงลึกสุด", '<span class="down">−' + fmt(dd, 1) + "%</span> (เสี่ยง " + trendRiskPct() + "%/ไม้)"] : null,
         g.liq ? ["Liquidation (ประมาณ)", price(g.liq) + " (ห่าง " + fmt(Math.abs(g.liq / g.entry - 1) * 100, 1) + "% · SL ห่าง " + fmt(g.stopPct, 1) + "%)"] : null
@@ -3260,15 +3276,15 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       if (block) return blockedCard(r, g, aid, tp1, block);
       return '<div class="card act ' + (long ? "l" : "s") + '" id="' + aid + '"><div class="card-hd">' + sidePill(g.dir, "เข้า", true) + ' <b class="sym">' + coin + '</b> <span class="lev">x' + g.lev + "</span>" +
           (v.win !== null ? '<span class="chip">ชนะ ' + fmt(v.win, 0) + "% (" + v.n + " ไม้ 2023–26)</span>" : "") + "</div>" + liveHead(r.symbol, r.close) +
-        '<div class="sz-big"><span>ลงเงิน (Margin)</span><div><b data-m>' + fmt(z.marginB, 0) + "</b><small>บาท · Isolated x" + g.lev + "</small></div></div>" +
+        '<div class="sz-big"><span>ลงเงิน (Margin)</span><div><b data-m>' + fmt(z.marginB, 0) + "</b><small>" + curWord() + " · Isolated x" + g.lev + "</small></div></div>" +
         ladder([tp1 ? { k: "ขายกำไร TP1", p: tp1.price, b: z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, cls: "tp", note: "ขาย " + fracTxt(tp1.frac) } : null,
-          { k: "เข้า " + (long ? "Long" : "Short"), p: g.entry, b: null, cls: "in", em: "ลง " + fmt(z.marginB, 0) + " ฿ · x" + g.lev },
+          { k: "เข้า " + (long ? "Long" : "Short"), p: g.entry, b: null, cls: "in", em: "ลง " + fmt(z.marginB, 0) + " " + cur() + " · x" + g.lev },
           { k: "ตัดขาดทุน SL", p: g.stop, b: -z.lossB, cls: "sl", note: "ปิดทั้งหมด" }]) +
         (tp1 ? '<p class="lad-rest">อีก ' + fracTxt(1 - tp1.frac) + " ที่เหลือ: ถือต่อจนแอปเด้ง \"ปิดไม้\" (ไม้ที่วิ่งไกลกำไรมาจากส่วนนี้)</p>" : "") +
         '<div class="facts three hidden">' + fact("เข้า", price(g.entry)) + fact("SL", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
-          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + '</span><small class="up">+' + fmt(z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, 0) + " ฿</small>") : fact("TP", "รอแจ้งปิด")) +
+          (tp1 ? fact("TP1 ขาย " + fracTxt(tp1.frac), '<span class="up">' + price(tp1.price) + '</span><small class="up">+' + fmt(z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, 0) + " " + cur() + "</small>") : fact("TP", "รอแจ้งปิด")) +
           fact("ขนาด", '<span data-q>' + qtyTxt(z.qty) + "</span><small>" + coin + "</small>") +
-          fact("ถ้าโดน SL", '<span class="down" data-rb>≈ ' + fmt(z.lossB, 0) + ' บาท</span><small data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</small>") +
+          fact("ถ้าโดน SL", '<span class="down" data-rb>≈ ' + fmt(z.lossB, 0) + ' ' + curWord() + '</span><small data-rk>' + fmt(z.lossB / cap * 100, 2) + "%</small>") +
           fact("เข้าภายใน", thai(g.expires).slice(9, 14) + " น.") + "</div>" +
         '<div class="howto"><b>ทำตามนี้ใน Binance</b><ol class="steps"><li>Futures → <b>' + coin + "USDT</b> · ตั้ง <b>Isolated x" + g.lev + "</b></li>" +
           "<li>กด <b class=\"" + (long ? "up\">Buy / Long" : "down\">Sell / Short") + "</b> แบบ Market จำนวน <b data-q2>" + qtyTxt(z.qty) + "</b> " + coin + " ภายใน " + thai(g.expires).slice(9, 14) + " น.</li>" +
@@ -3455,8 +3471,8 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     function keyBox(g, z, cap) {
       var cell = function (k, v, sub) { return "<div><small>" + k + "</small><b>" + v + "</b><small>" + sub + "</small></div>"; };
       return '<div class="sm-key">' + cell("Leverage", "x" + g.lev, "Isolated") +
-        cell("ความเสี่ยงต่อไม้", fmt(z.lossB / cap * 100, 2) + "%", "≈ " + fmt(z.lossB, 0) + " ฿ ถ้าโดน SL") +
-        cell("Margin ที่วาง", fmt(z.marginB, 0) + " ฿", fmt(z.marginB / cap * 100, 1) + "% ของทุน") + "</div>";
+        cell("ความเสี่ยงต่อไม้", fmt(z.lossB / cap * 100, 2) + "%", "≈ " + fmt(z.lossB, 0) + " " + cur() + " ถ้าโดน SL") +
+        cell("Margin ที่วาง", fmt(z.marginB, 0) + " " + cur(), fmt(z.marginB / cap * 100, 1) + "% ของทุน") + "</div>";
     }
     function levWhy(g) {
       return "SL ห่าง " + fmt(g.stopPct, 2) + "% → Leverage สูงสุดที่จุด Liquidation ยังไกลกว่า SL 1.5 เท่า = " + g.levLiq + "x · เพดานที่ตั้ง " + g.levCapUser + "x → ใช้ " + g.lev +
@@ -3466,7 +3482,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       var coin = r.symbol.replace("USDT", ""), long = g.dir > 0, cap = money(), usd = function (v) { return fmt(v, v < 10 ? 2 : 1) + " USDT"; };
       var row = function (k, v) { return "<div><span>" + k + "</span><b>" + v + "</b></div>"; }, sec = function (t) { return '<div class="sm-sec">' + t + "</div>"; };
       var dist = function (v) { return fmt((v / g.entry - 1) * 100, 2, true) + "%"; }, left = Math.max(0, Math.round((g.expires - Date.now()) / 60000));
-      var baht = function (v) { return '<span class="' + (v >= 0 ? "up" : "down") + '">' + (v >= 0 ? "+" : "−") + fmt(Math.abs(v), 0) + " ฿</span> (" + fmt(v / cap * 100, 2, true) + "%)"; };
+      var baht = function (v) { return '<span class="' + (v >= 0 ? "up" : "down") + '">' + (v >= 0 ? "+" : "−") + fmt(Math.abs(v), 0) + " " + cur() + "</span> (" + fmt(v / cap * 100, 2, true) + "%)"; };
       var marginU = z.notional / g.lev, feeB = z.notional * 2 * (FUT.fee + FUT.slippage) * fx, oneR = z.lossB, trend = isTrend(tf);
       var st = trend ? trendStats() : null, ev = evidenceFor(r.symbol, tf);
       var risk = trend ? Math.min(TREND.maxRiskPct, Portfolio.plan().riskPct || LOCK.riskPct) : null;
@@ -3481,7 +3497,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         : lad
           ? lad.map(function (t, k) {
               return row("TP" + (k + 1) + " · ขาย " + fracTxt(t.frac), '<span class="up">' + price(t.price) + "</span> (" + dist(t.price) + " · +" + t.r + "R) · " + qtyTxt(t.q) + " " + coin +
-                " → +" + fmt(t.gain, 0) + " ฿");
+                " → +" + fmt(t.gain, 0) + " " + cur());
             }).join("") + row("ส่วนที่เหลือ " + fracTxt(rest), qtyTxt(restQ) + " " + coin + " · ออกเมื่อ" + exitTxt) +
             (lad.some(function (t) { return t.q < (g.minQty || 0) || !(t.q > 0); }) ? row("หมายเหตุ", "ทุนเล็ก: บางขั้นต่ำกว่าขนาดขั้นต่ำ " + g.minQty + " " + coin + " แบ่งขายไม่ได้ครบ") : "")
           : row("Take Profit", "ไม่ตั้ง (โหมดถือตามเทรนด์)") + row("จุดออก", exitTxt);
@@ -3522,16 +3538,16 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         row("ราคาเข้าอ้างอิง", price(g.entry) + " (ปิดแท่ง" + (g.mark ? " · Mark " + price(g.mark) : "") + ")") +
         row("Stop Loss", '<span class="down">' + price(g.stop) + "</span> (" + dist(g.stop) + " · " + g.stopAtr + " ATR)") + tpRows +
         row("Liquidation (ประมาณ)", price(g.liq) + " (" + dist(g.liq) + ")") +
-        sec("ขนาดไม้ · ทุน " + fmt(cap, 0) + " ฿" + (risk ? " · เสี่ยง " + risk + "%/ไม้" : "")) +
+        sec("ขนาดไม้ · ทุน " + fmt(cap, 0) + " " + cur() + (risk ? " · เสี่ยง " + risk + "%/ไม้" : "")) +
         row("Margin mode", "Isolated") +
         row("ทำไม x" + g.lev, levWhy(g)) +
         row("ความเสี่ยง", g.minSize ? "จริง " + fmt(z.lossB / cap * 100, 2) + "% (ขนาดขั้นต่ำของ Binance) · ตั้งไว้ " + (risk || LOCK.riskPct) + "%"
           : fmt(z.lossB / cap * 100, 2) + "% ของทุน ตามที่ตั้งไว้ (เปลี่ยนได้ในตั้งค่า \"เสี่ยงต่อไม้\")") +
         row("ขนาด (Size)", qtyTxt(z.qty) + " " + coin + (g.minSize ? " (ขั้นต่ำที่ Binance ยอม)" : "")) +
-        row("มูลค่าสัญญา", usd(z.notional) + " ≈ " + fmt(z.notional * fx, 0) + " ฿") +
-        row("Margin ที่ใช้", usd(marginU) + " ≈ " + fmt(z.marginB, 0) + " ฿ (" + fmt(z.marginB / cap * 100, 1) + "% ของทุน)") +
-        row("ค่าธรรมเนียม+slippage", "≈ " + fmt(feeB, 1) + " ฿ ไป-กลับ") +
-        row("ราคาขยับ 1%", "≈ ±" + fmt(z.notional * 0.01 * fx, 1) + " ฿") +
+        row("มูลค่าสัญญา", usd(z.notional) + " ≈ " + fmt(z.notional * fx, 0) + " " + cur()) +
+        row("Margin ที่ใช้", usd(marginU) + " ≈ " + fmt(z.marginB, 0) + " " + cur() + " (" + fmt(z.marginB / cap * 100, 1) + "% ของทุน)") +
+        row("ค่าธรรมเนียม+slippage", "≈ " + fmt(feeB, 1) + " " + cur() + " ไป-กลับ") +
+        row("ราคาขยับ 1%", "≈ ±" + fmt(z.notional * 0.01 * fx, 1) + " " + cur()) +
         (g.sizeLimited ? row("หมายเหตุ", "ลดขนาดให้ Margin ไม่เกิน " + fmt(marginCap() * 100, 0) + "% ของทุน") : "") +
         sec("ผลลัพธ์ถ้าถูกทาง / ผิดทาง") + outcomes +
         sec(trend ? "ความมั่นใจ · สถิติไม้ของระบบ (walk-forward " + trendPeriod() + ")" : "ความมั่นใจ · สถิติไม้แบบนี้ของ " + coin) + conf + "</div>" +
@@ -3629,7 +3645,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         if (floatSeen[key]) return;
         var z = sized(g), tp1 = g.ladder && g.ladder[0] ? g.ladder[0].price : hasTp(g) ? g.tps[0] : null;
         fresh.push({ key: key, cls: long ? "l" : "s", go: isTrend(tf) ? "smAct" + i : "smSheet" + i,
-          head: (long ? "LONG " : "SHORT ") + coin(r.symbol) + " x" + g.lev + " · ลงเงิน " + fmt(z.marginB, 0) + " ฿",
+          head: (long ? "LONG " : "SHORT ") + coin(r.symbol) + " x" + g.lev + " · ลงเงิน " + fmt(z.marginB, 0) + " " + cur(),
           body: "เข้า " + price(g.entry) + " · SL " + price(g.stop) + (tp1 ? " · TP1 " + price(tp1) : "") });
       });
       // The background scan's hidden page shares storage with the app and must not use up the in-app alert.
@@ -3731,7 +3747,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     // One entered trade at mark price p: price move, ROI on margin as Binance shows it (before fees), baht, R after fees.
     function pnlOf(t, p) {
       var d = t.dir || 1, move = d * (p - t.entry) / t.entry, gross = d * (p - t.entry) * t.qty * t.fx, fee = (t.fee || 0) * (p + t.entry) * t.qty * t.fx;
-      return { move: move * 100, roi: move * (t.lev || 1) * 100, baht: gross, fee: fee, r: t.risk > 0 ? (gross - fee) / t.risk : null, stopped: d * (p - t.stop) <= 0 };
+      return { move: move * 100, roi: move * (t.lev || 1) * 100, baht: inNow(gross, t), fee: inNow(fee, t), r: t.risk > 0 ? (gross - fee) / t.risk : null, stopped: d * (p - t.stop) <= 0 };
     }
     // The trades the user entered (recorded with "เข้าแล้ว"), at the top of the screen; the numbers fill in live.
     function liveHtml() {
@@ -3794,13 +3810,13 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         tot += x.baht - x.fee; n++;
         $("lvCard" + t.id).className = "lv-card " + c;
         setText("lvRoi" + t.id, fmt(x.roi, 2, true) + "%", "lv-roi " + c);
-        setText("lvLine" + t.id, "ราคา " + price(t.entry) + " → " + price(p) + " (" + fmt(x.move, 2, true) + "%) · " + fmt(x.baht, 0, true) + " ฿" +
+        setText("lvLine" + t.id, "ราคา " + price(t.entry) + " → " + price(p) + " (" + fmt(x.move, 2, true) + "%) · " + fmt(x.baht, 0, true) + " " + cur() +
           (x.r !== null ? " · " + fmt(x.r, 2, true) + "R" : "") + " · " + fmt((x.baht - x.fee) / cap * 100, 2, true) + "% ของทุน");
         setText("lvDist" + t.id, x.stopped ? "ราคาเลย SL " + price(t.stop) + " แล้ว: ใน Binance น่าจะโดน SL ไปแล้ว กดปิดไม้เพื่อบันทึก"
           : "SL " + price(t.stop) + " (ห่าง " + fmt((t.stop / p - 1) * 100, 2, true) + "%)" +
             (t.tp1 || (t.tps && t.tps[0]) ? " · TP1 " + price(t.tp1 || t.tps[0]) + " (อีก " + fmt(((t.tp1 || t.tps[0]) / p - 1) * 100 * d, 2, true) + "%)" : ""), "lv-line" + (x.stopped ? " down" : ""));
       });
-      if (n) setText("lvTotal", "รวม " + fmt(tot, 0, true) + " ฿ (" + fmt(tot / cap * 100, 2, true) + "% ของทุน)", "big " + (tot >= 0 ? "up" : "down"));
+      if (n) setText("lvTotal", "รวม " + fmt(tot, 0, true) + " " + cur() + " (" + fmt(tot / cap * 100, 2, true) + "% ของทุน)", "big " + (tot >= 0 ? "up" : "down"));
       // Whether the numbers are live: the feed, and the time of the last price received.
       var age = lastTick ? Date.now() - lastTick : null, at = lastTick ? new Date(lastTick + 7 * 3600000).toISOString().slice(11, 19) : "";
       var fs = age === null ? "กำลังต่อราคาสด…" : age > 15000 ? "ราคาสดขาด · ล่าสุด " + at + " น." : (feed === "ws" ? "ราคาสดทุก 1 วินาที" : "ราคาทุก 3 วินาที") + " · " + at + " น.";
@@ -3892,7 +3908,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         if (st.g === "follow" && ex && ex !== "TRADEABLE") set("[data-why]", ex.indexOf("NO TRADE") === 0 ? "NO TRADE: ระบบหยุดเข้าไม้ใหม่ " + RECENT.N + " ไม้ล่าสุดแย่กว่าที่ผลทดสอบเคยเจอ · ถ้าเข้าไปแล้ว ถือต่อตามแผน SL เดิม"
           : ex === "STALE DATA · ราคาไม่อัปเดต" ? "ราคาสดไม่อัปเดตเกิน 1 นาที · ตัวเลขบนการ์ดอาจเก่า อย่าเข้าจนกว่าราคาจะกลับมาวิ่ง"
           : "ทุนไม่พอ ไม่สามารถเข้าไม้ตามความเสี่ยงที่กำหนด: " + ex + (zz ? " · ไม้เล็กสุดของ Binance เสี่ยง " + fmt(zz.lossB / money() * 100, 2) + "% ของทุน (ตั้งไว้ " + trendRiskPct() + "%)" +
-            (zz.marginB > money() ? " · Margin " + fmt(zz.marginB, 0) + " ฿ เกินทุน" : "") : "") + " · ไม่เพิ่มความเสี่ยงให้อัตโนมัติ", "fine live-why down");
+            (zz.marginB > money() ? " · Margin " + fmt(zz.marginB, 0) + " " + cur() + " เกินทุน" : "") : "") + " · ไม่เพิ่มความเสี่ยงให้อัตโนมัติ", "fine live-why down");
         // How completely the rule's conditions for entering now are met: a checklist, not a win chance.
         var plan = Portfolio.plan(), inTime = c.kind === "entry" ? now < c.until || c.joinOk : c.lateOk;
         var items = [
@@ -3921,8 +3937,8 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           ["[data-q]", "[data-m]", "[data-rk]"].forEach(function (sel) { set(sel, "—"); }); set("[data-rb]", "NO TRADE"); set("[data-rb2]", "NO TRADE");
         } else if (st.g !== "ended" && c.order) {
           var z = zz, cap = money();
-          set("[data-q]", qtyTxt(z.qty)); set("[data-q2]", qtyTxt(z.qty)); set("[data-m]", fmt(z.marginB, 0)); set("[data-rk]", fmt(z.lossB / cap * 100, 2) + "%"); set("[data-rb]", "≈ " + fmt(z.lossB, 0) + " บาท");
-          set("[data-rb2]", "−" + fmt(z.lossB, 0) + " ฿");
+          set("[data-q]", qtyTxt(z.qty)); set("[data-q2]", qtyTxt(z.qty)); set("[data-m]", fmt(z.marginB, 0)); set("[data-rk]", fmt(z.lossB / cap * 100, 2) + "%"); set("[data-rb]", "≈ " + fmt(z.lossB, 0) + " " + curWord() + "");
+          set("[data-rb2]", "−" + fmt(z.lossB, 0) + " " + cur());
         }
         set("[data-jhead]", zz && zz.blocked ? "NO TRADE · " + zz.exec : st.g === "follow" ? "ครบองค์ประกอบ · เข้าตามได้" : "ถ้าจะเข้าเอง (ครบ " + met + "/" + items.length + " · ดูข้อที่ขาดด้านบน)");
         if (c.met !== met) { c.met = met; moved = true; }
@@ -4009,11 +4025,11 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         if (!(total > 0 && pot > 0)) { $("mmOut").innerHTML = '<p class="fine">กรอกสองช่องด้านบนเพื่อดูแผน</p>'; return; }
         var reserve = Math.max(0, total - pot), pct = pot / total * 100, target = 2 * pot, prog = Math.max(0, Math.min(100, (cap - pot) / pot * 100));
         var row = function (k, v) { return '<div class="risk-row"><span>' + k + "</span><b>" + v + "</b></div>"; };
-        $("mmOut").innerHTML = row("กระเป๋าเทรด", fmt(pot, 0) + " ฿ (" + fmt(pct, 0) + "% ของเงินทั้งหมด)") + row("เงินสำรอง (ไม่เอามาเทรด)", fmt(reserve, 0) + " ฿") +
-          row("ทุนในแอปตอนนี้", fmt(cap, 0) + " ฿" + (Math.abs(cap - pot) < 1 ? "" : cap > pot ? ' <span class="up">(' + fmt(cap - pot, 0, true) + ")</span>" : ' <span class="down">(' + fmt(cap - pot, 0, true) + ")</span>")) +
-          row("ถอนต้นเมื่อทุนถึง", fmt(target, 0) + " ฿ (กำไรเท่าเงินที่ลง)") +
+        $("mmOut").innerHTML = row("กระเป๋าเทรด", fmt(pot, 0) + " " + cur() + " (" + fmt(pct, 0) + "% ของเงินทั้งหมด)") + row("เงินสำรอง (ไม่เอามาเทรด)", fmt(reserve, 0) + " " + cur()) +
+          row("ทุนในแอปตอนนี้", fmt(cap, 0) + " " + cur() + (Math.abs(cap - pot) < 1 ? "" : cap > pot ? ' <span class="up">(' + fmt(cap - pot, 0, true) + ")</span>" : ' <span class="down">(' + fmt(cap - pot, 0, true) + ")</span>")) +
+          row("ถอนต้นเมื่อทุนถึง", fmt(target, 0) + " " + cur() + " (กำไรเท่าเงินที่ลง)") +
           '<div class="bar"><i style="width:' + prog + '%"></i></div>' +
-          (cap >= target ? '<div class="callout ok sm">' + ic("check") + "<span>ถึงจุดถอนต้นแล้ว: ถอน " + fmt(pot, 0) + " ฿ ออกจาก Binance แล้วแก้ทุนในแอปเป็นส่วนที่เหลือ (กำไร) · จากนี้เทรดด้วยกำไร</span></div>"
+          (cap >= target ? '<div class="callout ok sm">' + ic("check") + "<span>ถึงจุดถอนต้นแล้ว: ถอน " + fmt(pot, 0) + " " + cur() + " ออกจาก Binance แล้วแก้ทุนในแอปเป็นส่วนที่เหลือ (กำไร) · จากนี้เทรดด้วยกำไร</span></div>"
             : cap < pot * 0.5 ? '<div class="callout bad sm">' + ic("alert") + "<span>กระเป๋าเทรดหายไปเกินครึ่ง: หยุดทบทวนก่อน อย่าเติมจากเงินสำรองเพื่อเอาคืน</span></div>" : "") +
           (pct > 30 ? '<p class="fine yel">กระเป๋าเทรดเกิน 30% ของเงินทั้งหมด · คอร์สแนะนำ 20–30%</p>' : "");
       };
@@ -4046,10 +4062,10 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         try { var fw = JSON.parse(localStorage.getItem("forward.v1") || "{}"); Object.keys(fw).forEach(function (k) { var t = fw[k]; if (t.entry > 0 && t.risk > 0) st.push(t.risk / t.entry); }); } catch (e) { /* none yet */ }
         st.sort(function (a, b) { return a - b; });
         var sp = st.length ? st[Math.floor(st.length / 2)] : 0.065, rp = trendRiskPct(), loss = money() * rp / 100, lev = levFor(1, sp), size = loss / sp, mg = size / lev;
-        $("ddOut").innerHTML = '<div class="dd-eg"><div class="dd-h">เสี่ยง ' + fmt(rp, 2) + "% ต่อไม้ = ลงเงิน <b>" + fmt(mg, 0) + " ฿</b> × <b>x" + lev + "</b> (ขนาดไม้ " + fmt(size, 0) + " ฿)</div>" +
-          '<div class="dd-r"><span>โดน SL</span><b class="down">−' + fmt(loss, 0) + " ฿</b><small>ROE −" + fmt(loss / mg * 100, 0) + "%</small></div>" +
-          '<div class="dd-r"><span>วิ่ง 2R</span><b class="up">+' + fmt(2 * loss, 0) + " ฿</b><small>ROE +" + fmt(2 * loss / mg * 100, 0) + "%</small></div>" +
-          '<div class="dd-r"><span>วิ่ง 3R</span><b class="up">+' + fmt(3 * loss, 0) + " ฿</b><small>ROE +" + fmt(3 * loss / mg * 100, 0) + "%</small></div>" +
+        $("ddOut").innerHTML = '<div class="dd-eg"><div class="dd-h">เสี่ยง ' + fmt(rp, 2) + "% ต่อไม้ = ลงเงิน <b>" + fmt(mg, 0) + " " + cur() + "</b> × <b>x" + lev + "</b> (ขนาดไม้ " + fmt(size, 0) + " " + cur() + ")</div>" +
+          '<div class="dd-r"><span>โดน SL</span><b class="down">−' + fmt(loss, 0) + " " + cur() + "</b><small>ROE −" + fmt(loss / mg * 100, 0) + "%</small></div>" +
+          '<div class="dd-r"><span>วิ่ง 2R</span><b class="up">+' + fmt(2 * loss, 0) + " " + cur() + "</b><small>ROE +" + fmt(2 * loss / mg * 100, 0) + "%</small></div>" +
+          '<div class="dd-r"><span>วิ่ง 3R</span><b class="up">+' + fmt(3 * loss, 0) + " " + cur() + "</b><small>ROE +" + fmt(3 * loss / mg * 100, 0) + "%</small></div>" +
           "<small>SL ห่าง " + fmt(sp * 100, 1) + "% (" + (st.length ? "กลาง " + st.length + " ไม้ของระบบ" : "ค่าประมาณ") + ") · ย้อนหลังพอร์ตลงลึกสุด ≈ " + fmt(ddForRisk(rp), 0) + "%</small></div>";
         if (rp > 1) $("ddOut").querySelector(".dd-eg>small").textContent = "SL ห่าง " + fmt(sp * 100, 1) + "% · เกิน 1% คือเกินช่วงที่ทดสอบ: ปี 2020–2026 เสี่ยงเฉลี่ย ~2.5%/ไม้ พอร์ตเคยลงลึก 91% · ~5%/ไม้ พอร์ตหมด";
         if (document.activeElement !== $("riskIn")) $("riskIn").value = String(+rp.toFixed(2));
@@ -4087,11 +4103,11 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           Sim.run(start, function (d, n) { out.innerHTML = '<p class="fine">กำลังคำนวณ ' + d + "/" + n + " เหรียญ…</p>"; }).then(function (x) {
             var line = function (name, b) {
               var pct = (b.end / b.start - 1) * 100;
-              return '<div class="sim-row"><span>' + name + '</span><b class="' + tone(pct) + '">' + fmt(b.end, 0) + ' ฿</b><small><span class="' + tone(pct) + '">' + fmt(pct, 1, true) + "%</span> · ลงลึกสุด −" + fmt(b.dd, 0) + "%</small></div>";
+              return '<div class="sim-row"><span>' + name + '</span><b class="' + tone(pct) + '">' + fmt(b.end, 0) + ' ' + cur() + '</b><small><span class="' + tone(pct) + '">' + fmt(pct, 1, true) + "%</span> · ลงลึกสุด −" + fmt(b.dd, 0) + "%</small></div>";
             };
-            out.innerHTML = '<p class="fine">ทุน ' + fmt(money(), 0) + " ฿ · เสี่ยง " + trendRiskPct() + "%/ไม้ · " + x.n + " ไม้ · ชนะ " + fmt(x.win, 0) + "%</p>" +
+            out.innerHTML = '<p class="fine">ทุน ' + fmt(money(), 0) + " " + cur() + " · เสี่ยง " + trendRiskPct() + "%/ไม้ · " + x.n + " ไม้ · ชนะ " + fmt(x.win, 0) + "%</p>" +
               line("ตามสัญญาณ", x.base) + line("+ เพิ่มไม้ที่ +2R", x.add) + line("ลง Margin 10% ของทุนทุกไม้", x.m10) +
-              '<p class="fine">ทดสอบ 2020–2026 (12 เหรียญ · 3,144 ไม้) ทุน ' + fmt(money(), 0) + " ฿: เสี่ยง 1%/ไม้ เหลือ " + fmt(money() * 22.1679, 0) + " ฿ (ลงลึกสุด −57%) · ลง Margin 10%/ไม้ เหลือ " + fmt(money() * 0.0387, 0) + " ฿ (ลงลึกสุด −100%)</p>" + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
+              '<p class="fine">ทดสอบ 2020–2026 (12 เหรียญ · 3,144 ไม้) ทุน ' + fmt(money(), 0) + " " + cur() + ": เสี่ยง 1%/ไม้ เหลือ " + fmt(money() * 22.1679, 0) + " " + cur() + " (ลงลึกสุด −57%) · ลง Margin 10%/ไม้ เหลือ " + fmt(money() * 0.0387, 0) + " " + cur() + " (ลงลึกสุด −100%)</p>" + (x.errors.length ? '<p class="fine down">ดึงไม่ได้: ' + esc(x.errors.join(", ")) + "</p>" : "");
           }).catch(function (e) { out.innerHTML = '<p class="fine down">' + esc(e.message || String(e)) + "</p>"; }).then(function () { simBusy = false; });
         };
       });
@@ -4109,6 +4125,17 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         $("pfCapital").dispatchEvent(new Event("change"));
         draw();
       });
+      // Currency setting: the capital is converted at the last real USDT/THB rate so the account stays the same size,
+      // then the app reloads so every amount is worked out again in the new currency.
+      $("curSel").value = isUsd() ? "USD" : "THB";
+      $("curSel").onchange = function () {
+        var usd = $("curSel").value === "USD";
+        if (usd === isUsd()) return;
+        var r = fxLast(), c = money(), v = usd ? c / r : c * r;
+        v = v >= 100 ? Math.round(v) : Math.round(v * 100) / 100;
+        try { localStorage.setItem("currency", usd ? "USD" : "THB"); localStorage.setItem("pfCapital", String(v)); } catch (e) { /* optional */ }
+        location.reload();
+      };
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden && document.body.classList.contains("simple") && Date.now() - lastScan > 5 * 60000) scan();
       });
@@ -4123,7 +4150,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     var tf = curTf(), tfMs = TF[tf].ms;
     scanStatus("กำลังดึงแท่ง " + TF[tf].name + " (Binance USDⓈ-M Futures)…");
     if (!coins.length) return Promise.reject(new Error("เลือกเหรียญอย่างน้อย 1 เหรียญก่อนสแกน"));
-    return Promise.all([futuresApi("/fapi/v1/time"), fetchFx().catch(function () { return { rate: 33, fallback: true }; }), futuresRules()]).then(function (res) {
+    return Promise.all([futuresApi("/fapi/v1/time"), fetchFx().catch(function () { return { rate: fxDefault(), fallback: true }; }), futuresRules()]).then(function (res) {
       fxInfo = res[1]; rules = res[2];
       end = Math.floor(res[0].serverTime / tfMs) * tfMs;
       var start = end - TF[tf].days * 86400000, queue = coins.slice();
@@ -4164,7 +4191,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
       Simple.render(results, null, fxInfo.rate, { end: end, failed: errors.length });
       reportScan(results, end, null, { scanned: results.length, failed: errors });
       scanStatus("สแกนล่าสุด " + thai(Date.now()) + " น. · แท่ง " + TF[tf].name + " ที่ปิดเมื่อ " + thai(end) + " น. · Binance USDⓈ-M Futures" +
-        (fxInfo.fallback ? " · ใช้อัตรา 33 ฿/USDT (ดึงอัตราจริงไม่ได้)" : "") +
+        (fxInfo.fallback ? " · ใช้อัตรา 33 " + cur() + "/USDT (ดึงอัตราจริงไม่ได้)" : "") +
         (errors.length ? "\nข้ามบางเหรียญ: " + errors.join(" · ") : ""), false);
     });
   }
@@ -4455,7 +4482,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         (hasTp(g) ? '</b></div><div><small>TP1 · TP2 · TP3</small><b class="up" style="font-size:13px">' + g.tps.map(price).join("<br>") + "</b></div></div>"
           : '</b></div><div><small>TP</small><b style="font-size:13px">ไม่มี · ออกเมื่อแอปเตือน</b></div></div>') +
         '<div class="slider-tip">ลากสไลเดอร์ไปที่ <b style="font-size:20px">' + fmt(Math.max(g.sliderPct, 0.1), g.sliderPct < 10 ? 1 : 0) +
-          "%</b> · โดน SL เสีย ≈ " + fmt(g.riskUsdt * fx, 0) + " ฿ · เข้าก่อน " + thai(g.expires).slice(9) + " น.</div>" +
+          "%</b> · โดน SL เสีย ≈ " + fmt(g.riskUsdt * fx, 0) + " " + cur() + " · เข้าก่อน " + thai(g.expires).slice(9) + " น.</div>" +
         (g.sizeLimited ? '<div class="banner wait" style="margin:8px 0 0;font-size:13px">ลดขนาดให้ Margin ไม่เกิน ' + (locked() ? "5" : "25") + "% ของทุน</div>" : "") +
         '<div class="btnrow"><button class="mini" data-record="' + esc(JSON.stringify(recordOf(r, g, fx))) + '">เข้าแล้ว · บันทึก</button>' +
         '<button class="mini ghost" data-chart="' + r.symbol + '">กราฟ</button></div>' +
@@ -4531,13 +4558,13 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     return dp === undefined ? price(v) : v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
   }
   function signalPayload(r, tf) {
-    var g = r.signal, ev = evidenceFor(r.symbol, tf), fx = g.fx || 33, tp = hasTp(g);
+    var g = r.signal, ev = evidenceFor(r.symbol, tf), fx = g.fx || fxDefault(), tp = hasTp(g);
     return { kind: "ENTRY", symbol: r.symbol, side: g.dir > 0 ? "LONG" : "SHORT", tf: TF_LABEL[tf], strategy: isTrend(tf) ? TREND.id : "squeeze3_ls",
       candle_close: g.candle, expires: g.expires, hold_hours: g.hold,
       entry: pxDp(g.entry, g.dp), sl: pxDp(g.stop, g.dp), tp1: tp ? pxDp(g.tps[0], g.dp) : g.ladder ? pxDp(g.ladder[0].price, g.dp) : "",
       tp2: tp ? pxDp(g.tps[1], g.dp) : g.ladder && g.ladder[1] ? pxDp(g.ladder[1].price, g.dp) : "",
       tp5: tp ? pxDp(g.tps[2], g.dp) : "", exit_rule: tp ? "" : g.exitRule, tp_plan: g.tpPlan || "",
-      qty: String(g.qty), margin_usdt: g.margin.toFixed(2), margin_thb: String(Math.round(g.margin * fx)), risk_thb: String(Math.round(g.riskUsdt * fx)),
+      qty: String(g.qty), margin_usdt: g.margin.toFixed(2), margin_thb: String(Math.round(g.margin * fx)), risk_thb: String(Math.round(g.riskUsdt * fx)), cur: cur(),
       risk_pct: (g.riskUsdt * fx / Math.max(1e-9, Portfolio.plan().balance) * 100).toFixed(2),
       win_pct: (function (v) { return v.win !== null ? fmt(v.win, 0) : ""; })(verdictOf(r.symbol, tf, 0)), grade: verdictOf(r.symbol, tf, 0).grade,
       news: News.warnFor(r.symbol), confidence: isTrend(tf) ? confidenceLine() : "",
@@ -4600,8 +4627,8 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         var g = r.signal;
         body = '<div class="levels"><div><small>ซื้อประมาณ</small><b>' + price(g.entry) + '</b></div><div><small>Stop</small><b class="down">' + price(g.stop) +
           '</b></div><div><small>เป้า ' + g.take_profit_r + 'R</small><b class="up">' + price(g.target) + "</b></div></div>" +
-          "<small>จำนวน " + g.qty + " " + name + " (≈ " + fmt(g.notional * fx, 0) + " ฿) · ถ้าโดน stop เสีย ≈ " + fmt(g.risk * fx, 0) +
-          " ฿ · ซื้อก่อน " + thai(g.expires).slice(9) + " น.</small>" +
+          "<small>จำนวน " + g.qty + " " + name + " (≈ " + fmt(g.notional * fx, 0) + " " + cur() + ") · ถ้าโดน stop เสีย ≈ " + fmt(g.risk * fx, 0) +
+          " " + cur() + " · ซื้อก่อน " + thai(g.expires).slice(9) + " น.</small>" +
           (g.below_minimum ? "" : '<br><button class="mini" data-record="' + esc(JSON.stringify({ symbol: r.symbol, entry: g.entry, stop: g.stop,
             target: g.target, qty: g.qty, fx: fx, risk: g.risk * fx })) + '">ซื้อแล้ว · บันทึกลงพอร์ต</button>');
       }
@@ -5161,7 +5188,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         '<button type="button" class="mini ghost" id="rtRestore" style="width:100%;margin-top:6px">กู้คืนจากข้อความที่วาง</button><div id="rtStatus" class="status-line"></div></details>';
     }
     // Everything the trader built up on this phone, as one JSON text (no keys: the app has none).
-    var KEEP = ["portfolio.v1", "paper.v2", "liveCheck", "routine.v1", "forward.v1", "mm.v1", "alertCoins", "tradeTf", "tpMode", "pfCapital", "pfRisk", "pfTarget", "alertLev", "guide.flags", "floatSeen", "ddLimit"];
+    var KEEP = ["portfolio.v1", "paper.v2", "liveCheck", "routine.v1", "forward.v1", "mm.v1", "alertCoins", "tradeTf", "tpMode", "pfCapital", "pfRisk", "pfTarget", "alertLev", "guide.flags", "floatSeen", "ddLimit", "currency", "fxLast"];
     function backup() {
       var out = { app: "POC Signal", v: 1, at: Date.now(), data: {} };
       KEEP.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) out.data[k] = v; } catch (e) { /* skip */ } });
@@ -5199,7 +5226,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
     function mark(name) { var f = flags(); f[name] = 1; try { localStorage.setItem(KEY, JSON.stringify(f)); } catch (e) { /* ignore */ } render(); }
     function has(key) { try { return !!localStorage.getItem(key); } catch (e) { return false; } }
     var STEPS = [
-      { id: "capital", title: "ใส่เงินทุนที่จะใช้เทรด", how: "หน้าแรก → ตั้งค่า → \"เงินทุน (บาท)\" ใส่เงินที่เสียได้ทั้งหมดโดยไม่เดือดร้อน",
+      { id: "capital", title: "ใส่เงินทุนที่จะใช้เทรด", how: "หน้าแรก → ตั้งค่า → \"เงินทุน (" + curWord() + ")\" ใส่เงินที่เสียได้ทั้งหมดโดยไม่เดือดร้อน",
         tab: "guideTab", target: "pfCapital", done: function () { return !!flags().capital; } },
       { id: "fomc", title: "ตรวจวันประกาศ FOMC ปี 2026", how: "เปิด federalreserve.gov/monetarypolicy/fomccalendars.htm เทียบกับรายการวันในแอป ผิดตรงไหนแก้ได้เลย แล้วกดปุ่ม \"ตรวจแล้ว ✓\" ใต้รายการ",
         tab: "guideTab", target: "sgFomc", done: function () { return !!flags().fomc; }, confirm: "ตรวจแล้ว ✓" },

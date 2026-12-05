@@ -99,7 +99,7 @@
         var fo = Math.floor(Date.now() / 14400000) * 14400000, c0 = price(sym, fo), mv = (cfg.forming || {})[sym] || 0;
         return reply(id, true, [[fo, String(c0), String(c0 * (1 + Math.max(mv, 0.1) / 100)), String(c0 * (1 + Math.min(mv, -0.1) / 100)), String(c0), "10", fo + 14399999, "0", 1, "5", "0", "0"]]);
       }
-      if (u.pathname === "/fapi/v1/klines") return reply(id, true, klines(sym, p.get("interval"), +p.get("startTime") || (Date.now() - 500 * 900000), +p.get("endTime") || Date.now(), +p.get("limit")));
+      if (u.pathname === "/fapi/v1/klines") return reply(id, true, klines(sym, p.get("interval"), +p.get("startTime") || ((+p.get("endTime") || Date.now()) - (+p.get("limit") || 500) * ({ "5m": 300000, "15m": 900000, "1h": 3600000, "4h": 14400000 }[p.get("interval")] || 900000)), +p.get("endTime") || Date.now(), +p.get("limit")));
       if (u.pathname === "/fapi/v1/premiumIndex") {
         var step = { "5m": 300000, "15m": 900000, "1h": 3600000, "4h": 14400000 }[localStorage.getItem("tradeTf") || "4h"];
         var close = price(sym, Math.floor(Date.now() / step) * step);
