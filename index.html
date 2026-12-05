@@ -1791,7 +1791,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   // The app version (android/app/build.gradle versionName; tests/js/run_tests.py checks they match).
-  var APP_VERSION = "9.12";
+  var APP_VERSION = "9.13";
   // One line-icon family for the screen (24px grid, 1.8 stroke, round ends), drawn in the text colour.
   var ICONS = { check: '<path d="M5 12.5l4.2 4.2L19 7"/>', alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.3v.2"/>',
     news: '<rect x="3.5" y="5" width="13" height="14" rx="2"/><path d="M16.5 9h3v7.5a2.5 2.5 0 0 1-5 0"/><path d="M7 9h6M7 12.5h6M7 16h3.5"/>',
@@ -3123,7 +3123,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           '" data-e="' + it.entry + '" data-d="' + it.dir + '" data-k="' + k + '" data-big="1" data-base="' + base + '" data-rz="' + rz + '" data-left="' + left + '" data-mg="' + mg + '" data-lev="' + lev + '">' + bahtPnl(pnl, mg, lev) + "</b></div>" + liveHead(r.symbol, it.now) +
         ladder([tp ? { k: "ขายกำไร " + tp.label, p: tp.price, b: base * (rz + left * it.dir * (tp.price - it.entry) / k), cls: "tp", note: "ขาย " + fracTxt(tp.frac || 0.5) } : null,
           it.exitOn ? { k: "แอปสั่งปิด", p: it.exitLevel, b: base * (rz + left * it.dir * (it.exitLevel - it.entry) / k), cls: "ex", note: "เมื่อแท่ง 4 ชม. ปิดเลย" } : null,
-          { k: "ราคาเข้า", p: it.entry, b: base * rz, cls: "in" },
+          { k: "ราคาเข้า", p: it.entry, b: null, cls: "in", em: "ลง " + fmt(mg, 0) + " ฿ · x" + lev },
           { k: "ตัดขาดทุน SL", p: it.stop, b: base * (rz - left), cls: "sl" }], it.now, r.symbol) +
         '<div class="facts hidden">' + fact("ราคาเข้า · " + thai(it.entryTime).slice(0, 5) + " " + thai(it.entryTime).slice(9, 14), price(it.entry)) +
           fact("ตัดขาดทุน (SL)", '<span class="down">' + price(it.stop) + '</span><small data-dsl></small>') +
@@ -3131,7 +3131,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
             : it.tpLevels.length ? fact("ขายกำไร", "ขายครบแล้ว") : fact("ขายกำไร", "รอแอปแจ้งปิด")) +
           (it.exitOn ? fact("แอปสั่งปิด ถ้าแท่ง 4 ชม. ปิด" + (long ? "ต่ำกว่า" : "เหนือ"), price(it.exitLevel)) : "") + "</div>" +
         '<p class="fine">' + exitText(it) + " · ถ้าถืออยู่: ถือต่อ ห้ามเลื่อน SL</p>" +
-        '<div class="hold-help"><b>เข้าไม้นี้แล้ว?</b> ถือไว้ ไม่ต้องทำอะไร · SL ใน Binance ต้องอยู่ที่ <b>' + price(it.stop) + "</b> · แอปจะเด้งบอกเมื่อต้องปิด</div>" +
+        '<div class="hold-help"><b>ไม้นี้ลงเงิน ' + fmt(mg, 0) + " ฿ · Isolated x" + lev + "</b> (ทุน " + fmt(cap, 0) + " ฿ · เสี่ยง " + fmt(trendRiskPct(), 2).replace(/\.?0+$/, "") + "%/ไม้)<br><b>เข้าไม้นี้แล้ว?</b> ถือไว้ ไม่ต้องทำอะไร · SL ใน Binance ต้องอยู่ที่ <b>" + price(it.stop) + "</b> · แอปจะเด้งบอกเมื่อต้องปิด</div>" +
         (j.order ? '<div class="follow join-order">' + ic("check") + '<div><b>ยังไม่ได้เข้า? เข้าตามได้ ทำตามนี้ใน Binance</b>' +
             '<ol class="steps"><li>Futures → <b>' + coin + "USDT</b> · ตั้ง <b>Isolated x" + j.order.lev + "</b></li>" +
             "<li>กด <b class=\"" + (long ? "up\">Buy / Long" : "down\">Sell / Short") + "</b> แบบ Market จำนวน <b data-q>" + qtyTxt(z.qty) + "</b> " + coin + " (ใช้เงิน ≈ <b data-m>" + fmt(z.marginB, 0) + "</b> ฿)</li>" +
@@ -3262,7 +3262,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
           (v.win !== null ? '<span class="chip">ชนะ ' + fmt(v.win, 0) + "% (" + v.n + " ไม้ 2023–26)</span>" : "") + "</div>" + liveHead(r.symbol, r.close) +
         '<div class="sz-big"><span>ลงเงิน (Margin)</span><div><b data-m>' + fmt(z.marginB, 0) + "</b><small>บาท · Isolated x" + g.lev + "</small></div></div>" +
         ladder([tp1 ? { k: "ขายกำไร TP1", p: tp1.price, b: z.qty * tp1.frac * Math.abs(tp1.price - g.entry) * fx, cls: "tp", note: "ขาย " + fracTxt(tp1.frac) } : null,
-          { k: "เข้า " + (long ? "Long" : "Short"), p: g.entry, b: null, cls: "in", em: "ลง " + fmt(z.marginB, 0) + " ฿" },
+          { k: "เข้า " + (long ? "Long" : "Short"), p: g.entry, b: null, cls: "in", em: "ลง " + fmt(z.marginB, 0) + " ฿ · x" + g.lev },
           { k: "ตัดขาดทุน SL", p: g.stop, b: -z.lossB, cls: "sl", note: "ปิดทั้งหมด" }]) +
         (tp1 ? '<p class="lad-rest">อีก ' + fracTxt(1 - tp1.frac) + " ที่เหลือ: ถือต่อจนแอปเด้ง \"ปิดไม้\" (ไม้ที่วิ่งไกลกำไรมาจากส่วนนี้)</p>" : "") +
         '<div class="facts three hidden">' + fact("เข้า", price(g.entry)) + fact("SL", '<span class="down">' + price(g.stop) + '</span><small data-dsl></small>') +
@@ -3926,7 +3926,7 @@ window.EVIDENCE_LEDGER = {"now": "2026-10-27T00:00:00Z", "source": "research/led
         }
         set("[data-jhead]", zz && zz.blocked ? "NO TRADE · " + zz.exec : st.g === "follow" ? "ครบองค์ประกอบ · เข้าตามได้" : "ถ้าจะเข้าเอง (ครบ " + met + "/" + items.length + " · ดูข้อที่ขาดด้านบน)");
         if (c.met !== met) { c.met = met; moved = true; }
-        if (st.g === "hold" && st.why !== "nojoin" && !c.noCap) set("[data-jno]", st.why === "tp" ? "ไม่ต้องตาม: ระบบขาย TP ไปแล้ว รอไม้ใหม่" : st.why === "expired" ? "ไม่ต้องตาม: หมดเวลาเข้าแล้ว รอไม้ใหม่" : "ไม่ต้องตาม: ราคาห่างจุดเข้าเกิน 0.5R แล้ว รอไม้ใหม่");
+        if (st.g === "hold" && st.why !== "nojoin" && !c.noCap) set("[data-jno]", st.why === "tp" ? "ไม่ต้องตาม: ระบบขาย TP ไปแล้ว รอไม้ใหม่" : st.why === "expired" ? "ไม่ต้องตาม: หมดเวลาเข้าแล้ว รอไม้ใหม่" : "ไม่ต้องตาม: ราคาวิ่งไปไกลแล้ว รอไม้ใหม่");
       });
       if (moved) {
         // Within a group, the most complete first.

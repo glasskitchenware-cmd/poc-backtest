@@ -357,6 +357,7 @@ def main():
     check(r["ladders"] >= 2 and "▶ ตอนนี้" in s and "ตัดขาดทุน SL" in s and "ขายกำไร TP1" in s, "price ladder on every card: TP1, entry, SL top to bottom with baht, and where the price is now")
     check(len(r["joinShown"]) == 2 and "ทำตามนี้ใน Binance" in r["joinShown"][0] and "Buy / Long" in r["joinShown"][0] and r["joinShown"][1] == "" and "ไม่ต้องเข้าแล้ว รอสัญญาณใหม่" in s,
           "novice view: a followable held trade shows Binance steps (Buy/Long, qty, SL/TP); one too late shows only 'no need to enter, wait' (" + str([x[:40] for x in r["joinShown"]]) + ")")
+    check(re.search(r"ไม้นี้ลงเงิน [\d,]+ ฿ · Isolated x\d+", s) and re.search(r"ราคาเข้า[\d,.]+ลง [\d,]+ ฿ · x\d+", s.replace(" ", " ")), "held card: the margin in baht and the leverage of the position (e.g. 'ลงเงิน 100 ฿ · Isolated x10')")
     check("เข้าไม้นี้แล้ว? ถือไว้ ไม่ต้องทำอะไร" in s and "ยังเข้าตามได้" in s and ("เลยเวลาเข้า · ไม่ต้องเข้า" in s or "ราคาวิ่งไปแล้ว · ไม่ต้องเข้า" in s),
           "novice view: plain status words and what to do if already in")
 
